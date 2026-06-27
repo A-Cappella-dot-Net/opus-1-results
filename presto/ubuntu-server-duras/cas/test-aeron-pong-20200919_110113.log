@@ -1,0 +1,79 @@
+11:01:14,138 INFO [main][ProcessInfo] OS name: Linux, Architecture: amd64, Version: 4.15.0-117-generic
+11:01:14,139 INFO [main][ProcessInfo] JAVA VERSION: 1.8.0_265
+11:01:14,139 INFO [main][ProcessInfo] VM VERSION: 1.8
+11:01:14,139 INFO [main][ProcessInfo] VM ARG: -Duser.dir=/home/puiu/madrigal/releases/test-aeron-1.0.0-SNAPSHOT
+11:01:14,139 INFO [main][ProcessInfo] VM ARG: -Dinstance=-pong
+11:01:14,139 INFO [main][ProcessInfo] VM ARG: -XX:+UseConcMarkSweepGC
+11:01:14,139 INFO [main][ProcessInfo] VM ARG: -XX:SurvivorRatio=1
+11:01:14,139 INFO [main][ProcessInfo] VM ARG: -XX:NewRatio=1
+11:01:14,139 INFO [main][ProcessInfo] VM ARG: -XX:+PrintGC
+11:01:14,139 INFO [main][ProcessInfo] VM ARG: -XX:+PrintGCDetails
+11:01:14,139 INFO [main][ProcessInfo] VM ARG: -XX:+PrintGCDateStamps
+11:01:14,139 INFO [main][ProcessInfo] VM ARG: -Xloggc:/home/puiu/madrigal/releases/test-aeron-1.0.0-SNAPSHOT/logs/test-aeron-pong-20200919_110113-gc.log
+11:01:14,139 INFO [main][ProcessInfo] VM ARG: -Xms1G
+11:01:14,139 INFO [main][ProcessInfo] VM ARG: -Xmx1G
+11:01:14,139 INFO [main][ProcessInfo] PROGRAM ARGS: allegro.Main ./presto/pong-spring.xml
+11:01:14,150 INFO [main][ProcessInfo] GC: ParNew count=0 time=0
+11:01:14,150 INFO [main][ProcessInfo] GC: ConcurrentMarkSweep count=0 time=0
+11:01:14,150 INFO [main][ProcessInfo] CP: /home/puiu/madrigal/releases/test-aeron-1.0.0-SNAPSHOT/app/
+11:01:14,150 INFO [main][ProcessInfo] CP: /home/puiu/madrigal/releases/test-aeron-1.0.0-SNAPSHOT/lib/test-aeron-1.0.0-SNAPSHOT.jar
+11:01:14,150 INFO [main][ProcessInfo] CP: /home/puiu/madrigal/releases/test-aeron-1.0.0-SNAPSHOT/lib/dependencies/mockito-core-2.8.47.jar
+11:01:14,150 INFO [main][ProcessInfo] CP: /home/puiu/madrigal/releases/test-aeron-1.0.0-SNAPSHOT/lib/dependencies/objenesis-2.5.jar
+11:01:14,150 INFO [main][ProcessInfo] CP: /home/puiu/madrigal/releases/test-aeron-1.0.0-SNAPSHOT/lib/dependencies/presto-aeron-1.0.0-SNAPSHOT.jar
+11:01:14,150 INFO [main][ProcessInfo] CP: /home/puiu/madrigal/releases/test-aeron-1.0.0-SNAPSHOT/lib/dependencies/spring-context-4.3.18.RELEASE.jar
+11:01:14,150 INFO [main][ProcessInfo] CP: /home/puiu/madrigal/releases/test-aeron-1.0.0-SNAPSHOT/lib/dependencies/sbe-all-1.19.0.jar
+11:01:14,150 INFO [main][ProcessInfo] CP: /home/puiu/madrigal/releases/test-aeron-1.0.0-SNAPSHOT/lib/dependencies/spring-aop-4.3.18.RELEASE.jar
+11:01:14,150 INFO [main][ProcessInfo] CP: /home/puiu/madrigal/releases/test-aeron-1.0.0-SNAPSHOT/lib/dependencies/common-1.0.0-SNAPSHOT.jar
+11:01:14,150 INFO [main][ProcessInfo] CP: /home/puiu/madrigal/releases/test-aeron-1.0.0-SNAPSHOT/lib/dependencies/core-1.0.0-SNAPSHOT.jar
+11:01:14,150 INFO [main][ProcessInfo] CP: /home/puiu/madrigal/releases/test-aeron-1.0.0-SNAPSHOT/lib/dependencies/spring-context-support-4.3.18.RELEASE.jar
+11:01:14,150 INFO [main][ProcessInfo] CP: /home/puiu/madrigal/releases/test-aeron-1.0.0-SNAPSHOT/lib/dependencies/animal-sniffer-annotations-1.14.jar
+11:01:14,150 INFO [main][ProcessInfo] CP: /home/puiu/madrigal/releases/test-aeron-1.0.0-SNAPSHOT/lib/dependencies/log4j-1.2.16.jar
+11:01:14,150 INFO [main][ProcessInfo] CP: /home/puiu/madrigal/releases/test-aeron-1.0.0-SNAPSHOT/lib/dependencies/HdrHistogram-2.1.4.jar
+11:01:14,150 INFO [main][ProcessInfo] CP: /home/puiu/madrigal/releases/test-aeron-1.0.0-SNAPSHOT/lib/dependencies/byte-buddy-1.6.14.jar
+11:01:14,150 INFO [main][ProcessInfo] CP: /home/puiu/madrigal/releases/test-aeron-1.0.0-SNAPSHOT/lib/dependencies/spring-expression-4.3.18.RELEASE.jar
+11:01:14,150 INFO [main][ProcessInfo] CP: /home/puiu/madrigal/releases/test-aeron-1.0.0-SNAPSHOT/lib/dependencies/slf4j-api-1.7.12.jar
+11:01:14,150 INFO [main][ProcessInfo] CP: /home/puiu/madrigal/releases/test-aeron-1.0.0-SNAPSHOT/lib/dependencies/slf4j-log4j12-1.7.12.jar
+11:01:14,150 INFO [main][ProcessInfo] CP: /home/puiu/madrigal/releases/test-aeron-1.0.0-SNAPSHOT/lib/dependencies/error_prone_annotations-2.0.18.jar
+11:01:14,150 INFO [main][ProcessInfo] CP: /home/puiu/madrigal/releases/test-aeron-1.0.0-SNAPSHOT/lib/dependencies/aeron-all-1.29.0.jar
+11:01:14,150 INFO [main][ProcessInfo] CP: /home/puiu/madrigal/releases/test-aeron-1.0.0-SNAPSHOT/lib/dependencies/presto-1.0.0-SNAPSHOT.jar
+11:01:14,150 INFO [main][ProcessInfo] CP: /home/puiu/madrigal/releases/test-aeron-1.0.0-SNAPSHOT/lib/dependencies/spring-core-4.3.18.RELEASE.jar
+11:01:14,150 INFO [main][ProcessInfo] CP: /home/puiu/madrigal/releases/test-aeron-1.0.0-SNAPSHOT/lib/dependencies/spring-beans-4.3.18.RELEASE.jar
+11:01:14,150 INFO [main][ProcessInfo] CP: /home/puiu/madrigal/releases/test-aeron-1.0.0-SNAPSHOT/lib/dependencies/j2objc-annotations-1.1.jar
+11:01:14,150 INFO [main][ProcessInfo] CP: /home/puiu/madrigal/releases/test-aeron-1.0.0-SNAPSHOT/lib/dependencies/jsr305-1.3.9.jar
+11:01:14,150 INFO [main][ProcessInfo] CP: /home/puiu/madrigal/releases/test-aeron-1.0.0-SNAPSHOT/lib/dependencies/agrona-1.6.0.jar
+11:01:14,150 INFO [main][ProcessInfo] CP: /home/puiu/madrigal/releases/test-aeron-1.0.0-SNAPSHOT/lib/dependencies/guava-23.0.jar
+11:01:14,150 INFO [main][ProcessInfo] CP: /home/puiu/madrigal/releases/test-aeron-1.0.0-SNAPSHOT/lib/dependencies/byte-buddy-agent-1.6.14.jar
+11:01:14,150 INFO [main][ProcessInfo] CP: /home/puiu/madrigal/releases/test-aeron-1.0.0-SNAPSHOT/lib/dependencies/commons-logging-1.2.jar
+11:01:14,150 INFO [main][ProcessInfo] CP: /home/puiu/madrigal/releases/test-aeron-1.0.0-SNAPSHOT/lib/dependencies/common-aeron-1.0.0-SNAPSHOT.jar
+11:01:14,150 INFO [main][ProcessInfo] CP: /home/puiu/madrigal/releases/test-aeron-1.0.0-SNAPSHOT/lib/dependencies/trove4j-3.0.3.jar
+11:01:14,150 INFO [main][ProcessInfo] CP: /home/puiu/madrigal/releases/test-aeron-1.0.0-SNAPSHOT/lib/dependencies/commons-codec-1.14.jar
+11:01:14,150 INFO [main][ProcessInfo] CP: /home/puiu/madrigal/releases/test-aeron-1.0.0-SNAPSHOT/lib/dependencies/exchange-1.0.0-SNAPSHOT.jar
+11:01:14,150 INFO [main][ProcessInfo] PID: 2819
+11:01:14,156 INFO [main][ProcessInfo] MAX HEAP: 853.4 MB
+11:01:14,187 INFO [main][ObjectManager] metaInfoBySubject = {}
+11:01:14,187 INFO [main][ObjectManager] subjects = []
+11:01:14,187 INFO [main][ObjectManager] instantiatorsByObjType = {4,7,6,5,-2,3,2,1,0
+11:01:14,194 INFO [main][ObjectManager] poolsByObjType = {4,7,6,5,-2,3,2,1,0
+11:01:14,196 INFO [main][ObjImpl] Could not instantiate rtg: rtgCtor is null 101 request
+11:01:14,205 INFO [main][ObjectManager] metaInfoBySubject = {test={105 [{aShort,SHORT}, {anInt,INT}, {aChar,CHAR}],[{aBoolean,BOOLEAN}, {aLong,LONG}, {aFloat,FLOAT}, {aDouble,DOUBLE}, {aString,STRING}, {anEnum,ENUM}, {aTimestamp,TIMESTAMP}, {aNanos,NANOS}, {aTime,TIME}, {aDate,DATE}],0}, ping={104 [{id,INT}],[{payload,LONG}],0}, monitor={103 [{id,STRING}],[{triggerIsFtGroup,BOOLEAN}, {trigger,STRING}, {querySql,STRING}],0}}
+11:01:14,205 INFO [main][ObjectManager] subjects = [request, test, ping, monitor, map]
+11:01:14,205 INFO [main][ObjectManager] instantiatorsByObjType = {7,-2,105,104,103,102,101,6,5,4,3,2,1,0
+11:01:14,207 INFO [main][ObjectManager] poolsByObjType = {-2,105,104,103,102,7,6,5,4,3,2,1,0
+11:01:14,209 INFO [main][Utils] localhost=192.168.1.160
+11:01:14,212 INFO [main][TightLoopThread] IdleStrategy = BusySpinIdleStrategy{alias=spin}
+11:01:14,237 WARN [main][presto.ps.AeronClient.?] Invalid pubStream value ${pub.stream}. Defaulting to 10
+11:01:14,237 WARN [main][presto.ps.AeronClient.?] Invalid subStream value ${sub.stream}. Defaulting to 10
+11:01:14,237 WARN [main][presto.collective.CollectiveClient.?] Invalid reconnectIntervalMillis value ${reconnect.interval.millis}. Defaulting to 200
+11:01:14,237 WARN [main][presto.collective.CollectiveClient.?] Invalid connectionTimeoutMicros value ${connection.timeout.micros}. Defaulting to 200
+11:01:14,237 INFO [main][AeronClient] Channel aeron:ipc & stream 10/10
+11:01:14,562 INFO [Thread-9][BaseClientPipe] perfPong  Starting ClientPipe 192.168.1.160:9400 presto.collective.CollectiveClient.start(CollectiveClient.java:62)
+11:01:14,562 INFO [Thread-9][BaseClientPipe] perfPong  Connecting to sink 192.168.1.160:9400
+11:01:14,564 INFO [Thread-9][BaseClientPipe] perfPong  Disconnected from sink 192.168.1.160:9400 - Connection refused
+11:01:14,564 INFO [Thread-9][CollectiveClient] perfPong ClientPipe disconnected from collective member on port 9400
+11:01:14,564 INFO [Thread-9][BaseClientPipe] perfPong  Closing channel 192.168.1.160:9400
+11:07:55,530 INFO [Thread-1][EmbeddedMediaDriver] Stopping Aeron MediaDriver
+11:07:55,530 INFO [Thread-7][TightLoopThread] Stopping TightLoopThread
+11:07:55,531 INFO [Thread-8][TightLoopThread] TightLoopThread Stopped
+11:07:55,531 INFO [Thread-7][AeronClient] Stopping AeronClient
+11:07:55,531 INFO [Thread-7][BaseClientPipe] perfPong  Stopping ClientPipe 192.168.1.160:9400
+11:07:55,600 INFO [Thread-9][BaseClientPipe] perfPong  ClientPipe Stopped 192.168.1.160:9400 presto.collective.CollectiveClient.start(CollectiveClient.java:62)

@@ -1,0 +1,91 @@
+11:36:26,453 INFO [main][ProcessInfo] OS name: Windows 10, Architecture: amd64, Version: 10.0
+11:36:26,458 INFO [main][ProcessInfo] JAVA VERSION: 1.8.0_181
+11:36:26,458 INFO [main][ProcessInfo] VM VERSION: 1.8
+11:36:26,458 INFO [main][ProcessInfo] VM ARG: -Dinstance=-pong
+11:36:26,458 INFO [main][ProcessInfo] VM ARG: -XX:+UseConcMarkSweepGC
+11:36:26,458 INFO [main][ProcessInfo] VM ARG: -XX:SurvivorRatio=1
+11:36:26,458 INFO [main][ProcessInfo] VM ARG: -XX:NewRatio=1
+11:36:26,458 INFO [main][ProcessInfo] VM ARG: -XX:+PrintGC
+11:36:26,458 INFO [main][ProcessInfo] VM ARG: -XX:+PrintGCDetails
+11:36:26,458 INFO [main][ProcessInfo] VM ARG: -XX:+PrintGCDateStamps
+11:36:26,458 INFO [main][ProcessInfo] VM ARG: -Xloggc:c:/temp/perf-pong-gc.log
+11:36:26,458 INFO [main][ProcessInfo] VM ARG: -Xms1G
+11:36:26,458 INFO [main][ProcessInfo] VM ARG: -Xmx1G
+11:36:26,458 INFO [main][ProcessInfo] VM ARG: -Dfile.encoding=UTF-8
+11:36:26,458 INFO [main][ProcessInfo] PROGRAM ARGS: allegro.Main presto/pong-spring.xml
+11:36:26,472 INFO [main][ProcessInfo] GC: ParNew count=0 time=0
+11:36:26,472 INFO [main][ProcessInfo] GC: ConcurrentMarkSweep count=0 time=0
+11:36:26,472 INFO [main][ProcessInfo] CP: /C:/Java/jdk1.8.0_181/jre/lib/resources.jar
+11:36:26,472 INFO [main][ProcessInfo] CP: /C:/Java/jdk1.8.0_181/jre/lib/rt.jar
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/Java/jdk1.8.0_181/jre/lib/jsse.jar
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/Java/jdk1.8.0_181/jre/lib/jce.jar
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/Java/jdk1.8.0_181/jre/lib/charsets.jar
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/Java/jdk1.8.0_181/jre/lib/jfr.jar
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/Java/jdk1.8.0_181/jre/lib/ext/access-bridge-64.jar
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/Java/jdk1.8.0_181/jre/lib/ext/cldrdata.jar
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/Java/jdk1.8.0_181/jre/lib/ext/dnsns.jar
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/Java/jdk1.8.0_181/jre/lib/ext/jaccess.jar
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/Java/jdk1.8.0_181/jre/lib/ext/jfxrt.jar
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/Java/jdk1.8.0_181/jre/lib/ext/localedata.jar
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/Java/jdk1.8.0_181/jre/lib/ext/nashorn.jar
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/Java/jdk1.8.0_181/jre/lib/ext/sunec.jar
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/Java/jdk1.8.0_181/jre/lib/ext/sunjce_provider.jar
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/Java/jdk1.8.0_181/jre/lib/ext/sunmscapi.jar
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/Java/jdk1.8.0_181/jre/lib/ext/sunpkcs11.jar
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/Java/jdk1.8.0_181/jre/lib/ext/zipfs.jar
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/ws-photon/test-aeron/app/
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/ws-photon/test-aeron/target/classes/
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/ws-photon/exchange/target/classes/
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/ws-photon/common/target/classes/
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/ws-photon/presto/target/classes/
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/m2/org/slf4j/slf4j-log4j12/1.7.12/slf4j-log4j12-1.7.12.jar
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/m2/org/slf4j/slf4j-api/1.7.12/slf4j-api-1.7.12.jar
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/m2/org/hdrhistogram/HdrHistogram/2.1.4/HdrHistogram-2.1.4.jar
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/m2/net/sf/trove4j/trove4j/3.0.3/trove4j-3.0.3.jar
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/m2/org/agrona/agrona/1.6.0/agrona-1.6.0.jar
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/m2/com/google/guava/guava/23.0/guava-23.0.jar
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/m2/com/google/code/findbugs/jsr305/1.3.9/jsr305-1.3.9.jar
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/m2/com/google/errorprone/error_prone_annotations/2.0.18/error_prone_annotations-2.0.18.jar
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/m2/com/google/j2objc/j2objc-annotations/1.1/j2objc-annotations-1.1.jar
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/m2/org/codehaus/mojo/animal-sniffer-annotations/1.14/animal-sniffer-annotations-1.14.jar
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/m2/commons-codec/commons-codec/1.14/commons-codec-1.14.jar
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/ws-photon/core/target/classes/
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/ws-photon/common-aeron/target/classes/
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/ws-photon/presto-aeron/target/classes/
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/m2/io/aeron/aeron-all/1.29.0/aeron-all-1.29.0.jar
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/m2/uk/co/real-logic/sbe-all/1.19.0/sbe-all-1.19.0.jar
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/m2/log4j/log4j/1.2.16/log4j-1.2.16.jar
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/m2/org/springframework/spring-context-support/4.3.18.RELEASE/spring-context-support-4.3.18.RELEASE.jar
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/m2/org/springframework/spring-beans/4.3.18.RELEASE/spring-beans-4.3.18.RELEASE.jar
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/m2/org/springframework/spring-context/4.3.18.RELEASE/spring-context-4.3.18.RELEASE.jar
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/m2/org/springframework/spring-aop/4.3.18.RELEASE/spring-aop-4.3.18.RELEASE.jar
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/m2/org/springframework/spring-expression/4.3.18.RELEASE/spring-expression-4.3.18.RELEASE.jar
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/m2/org/springframework/spring-core/4.3.18.RELEASE/spring-core-4.3.18.RELEASE.jar
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/m2/commons-logging/commons-logging/1.2/commons-logging-1.2.jar
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/m2/org/mockito/mockito-core/2.8.47/mockito-core-2.8.47.jar
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/m2/net/bytebuddy/byte-buddy/1.6.14/byte-buddy-1.6.14.jar
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/m2/net/bytebuddy/byte-buddy-agent/1.6.14/byte-buddy-agent-1.6.14.jar
+11:36:26,473 INFO [main][ProcessInfo] CP: /C:/m2/org/objenesis/objenesis/2.5/objenesis-2.5.jar
+11:36:26,474 INFO [main][ProcessInfo] PID: 10124
+11:36:26,483 INFO [main][ProcessInfo] MAX HEAP: 853.4 MB
+11:36:26,628 INFO [main][ObjectManager] metaInfoBySubject = {}
+11:36:26,628 INFO [main][ObjectManager] subjects = []
+11:36:26,632 INFO [main][ObjectManager] instantiatorsByObjType = {4,7,6,5,-2,3,2,1,0
+11:36:26,648 INFO [main][ObjectManager] poolsByObjType = {4,7,6,5,-2,3,2,1,0
+11:36:26,658 INFO [main][ObjImpl] Could not instantiate rtg: rtgCtor is null 101 request
+11:36:26,717 INFO [main][ObjectManager] metaInfoBySubject = {test={105 [{aShort,SHORT}, {anInt,INT}, {aLong,LONG}],[{aBoolean,BOOLEAN}, {aChar,CHAR}, {aFloat,FLOAT}, {aDouble,DOUBLE}, {aString,STRING}, {anEnum,ENUM}, {aTimestamp,TIMESTAMP}, {aNanos,NANOS}, {aTime,TIME}, {aDate,DATE}],0}, ping={104 [{id,INT}],[{payload,LONG}],0}, monitor={103 [{id,STRING}],[{triggerIsFtGroup,BOOLEAN}, {trigger,STRING}, {querySql,STRING}],0}}
+11:36:26,717 INFO [main][ObjectManager] subjects = [request, test, ping, monitor, map]
+11:36:26,717 INFO [main][ObjectManager] instantiatorsByObjType = {7,-2,105,104,103,102,101,6,5,4,3,2,1,0
+11:36:26,721 INFO [main][ObjectManager] poolsByObjType = {-2,105,104,103,102,7,6,5,4,3,2,1,0
+11:36:26,870 INFO [main][Utils] localhost=192.168.1.180
+11:36:26,889 INFO [main][TightLoopThread] IdleStrategy = BusySpinIdleStrategy{alias=spin}
+11:36:27,037 WARN [main][presto.ps.AeronClient.?] Invalid pubStream value ${pub.stream}. Defaulting to 10
+11:36:27,038 INFO [main][AeronClient] Channel aeron:ipc & stream 10/10
+11:36:27,037 WARN [main][presto.ps.AeronClient.?] Invalid subStream value ${sub.stream}. Defaulting to 10
+11:36:27,037 WARN [main][presto.collective.CollectiveClient.?] Invalid reconnectIntervalMillis value ${reconnect.interval.millis}. Defaulting to 200
+11:36:27,037 WARN [main][presto.collective.CollectiveClient.?] Invalid connectionTimeoutMicros value ${connection.timeout.micros}. Defaulting to 200
+11:36:28,730 INFO [Thread-5][BaseClientPipe] perfPong  Starting ClientPipe 192.168.1.180:9400 presto.collective.CollectiveClient.start(CollectiveClient.java:62)
+11:36:28,730 INFO [Thread-5][BaseClientPipe] perfPong  Connecting to sink 192.168.1.180:9400
+11:36:28,732 INFO [Thread-5][BaseClientPipe] perfPong  Disconnected from sink 192.168.1.180:9400 - Non blocking connect failed
+11:36:28,732 INFO [Thread-5][CollectiveClient] perfPong ClientPipe disconnected from collective member on port 9400
+11:36:28,732 INFO [Thread-5][BaseClientPipe] perfPong  Closing channel 192.168.1.180:9400

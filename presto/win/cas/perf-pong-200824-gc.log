@@ -1,0 +1,4 @@
+Java HotSpot(TM) 64-Bit Server VM (25.181-b13) for windows-amd64 JRE (1.8.0_181-b13), built on Jul  7 2018 04:01:33 by "java_re" with MS VC++ 10.0 (VS2010)
+Memory: 4k page, physical 16720096k(11430136k free), swap 33497312k(27303844k free)
+CommandLine flags: -XX:InitialHeapSize=1073741824 -XX:MaxHeapSize=1073741824 -XX:NewRatio=1 -XX:OldPLABSize=16 -XX:+PrintGC -XX:+PrintGCDateStamps -XX:+PrintGCDetails -XX:+PrintGCTimeStamps -XX:SurvivorRatio=1 -XX:+UseCompressedClassPointers -XX:+UseCompressedOops -XX:+UseConcMarkSweepGC -XX:-UseLargePagesIndividualAllocation -XX:+UseParNewGC 
+2020-08-24T15:52:51.414-0400: 15386.946: [GC (Allocation Failure) 2020-08-24T15:52:51.415-0400: 15386.946: [ParNew: 174848K->6967K(349568K), 0.0106620 secs] 174848K->6967K(873856K), 0.0110312 secs] [Times: user=0.13 sys=0.00, real=0.01 secs] 

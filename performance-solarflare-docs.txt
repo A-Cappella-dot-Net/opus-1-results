@@ -1,0 +1,48 @@
+Software Loopback
+EF_MCAST_RECV_HW_LOOP=0
+EF_MCAST_SEND=3
+
+Hardware Loopback
+EF_MCAST_RECV_HW_LOOP=1 (default)
+EF_MCAST_SEND=3
+
+IPC
+EF_MCAST_RECV_HW_LOOP=0
+EF_MCAST_SEND=0 (default)
+
+
+
+Receiving multicast traffic locally requires both the sender and receiver to be using the same Onload stack. Therefore, when a receiver is in the same application as the sender it will receive multicast traffic.
+If one local process is to receive the data sent by a sending local process, EF_MCAST_SEND must be set to 1 or 3 on the thread creator of the stack.
+
+Reception of looped back traffic is enabled by default on a per Onload stack basis. A stack can choose not to receive looped back traffic by setting the environment variable EF_MCAST_RECV_HW_LOOP=0
+
+EF_MCAST_RECV_HW_LOOP (default=1)
+Values: 0, 1
+Scope: per stack
+
+Enable/Disable hardware multicast loopback – receive.
+When enabled allows udp sockets to receive multicast traffic that originates from other Onload stacks.
+
+Sending of looped back traffic is disabled by default. On a per stack basis this feature can be enabled by setting the environment variable EF_MCAST_SEND to either 2 or 3.
+
+EF_MCAST_SEND (default=0)
+When set to 0 (default) disables loopback within the same stack as well as to other Onload stacks.
+When set to 1 enables loopback to the same stack.
+When set to 2 enables loopback to other Onload stacks.
+When set to 3 enables loopback to the same as well as other Onload stacks.
+
+EF_PIPE (default=2)
+0 - disable pipe acceleration
+1 - enable pipe acceleration
+2 - accelerate pipes only if an Onload stack already exists in the process.
+
+EF_PIPE_RECV_SPIN (default=0)
+Values: 0, 1
+Scope: per process
+Spin in pipe receive calls until data arrives or the spin timeout expires (whichever is the sooner). If the spin timeout expires, enter the kernel and block. The spin timeout is set by EF_SPIN_USEC or EF_POLL_USEC.
+
+EF_PIPE_SEND_SPIN (default=0)
+Values: 0, 1
+Scope: per process
+Spin in pipe send calls until space becomes available in the socket buffer or the spin timeout expires (whichever is the sooner). If the spin timeout expires, enter the kernel and block. The spin timeout is set by EF_SPIN_USEC or EF_POLL_USEC.

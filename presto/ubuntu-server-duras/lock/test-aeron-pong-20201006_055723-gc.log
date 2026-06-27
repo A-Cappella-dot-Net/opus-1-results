@@ -1,0 +1,4 @@
+OpenJDK 64-Bit Server VM (25.265-b01) for linux-amd64 JRE (1.8.0_265-8u265-b01-0ubuntu2~18.04-b01), built on Aug  3 2020 01:16:56 by "buildd" with gcc 7.5.0
+Memory: 4k page, physical 7944420k(7353868k free), swap 4194300k(4194300k free)
+CommandLine flags: -XX:InitialHeapSize=1073741824 -XX:MaxHeapSize=1073741824 -XX:NewRatio=1 -XX:OldPLABSize=16 -XX:+PrintGC -XX:+PrintGCDateStamps -XX:+PrintGCDetails -XX:+PrintGCTimeStamps -XX:SurvivorRatio=1 -XX:+UseCompressedClassPointers -XX:+UseCompressedOops -XX:+UseConcMarkSweepGC -XX:+UseParNewGC 
+2020-10-06T10:33:44.461+0000: 16580.860: [GC (Allocation Failure) 2020-10-06T10:33:44.461+0000: 16580.860: [ParNew: 174848K->7838K(349568K), 0.0049639 secs] 174848K->7838K(873856K), 0.0050227 secs] [Times: user=0.01 sys=0.01, real=0.01 secs] 

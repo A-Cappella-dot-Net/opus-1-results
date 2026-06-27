@@ -1,0 +1,11 @@
+OpenJDK 64-Bit Server VM (25.265-b01) for linux-amd64 JRE (1.8.0_265-8u265-b01-0ubuntu2~18.04-b01), built on Aug  3 2020 01:16:56 by "buildd" with gcc 7.5.0
+Memory: 4k page, physical 32848532k(31907392k free), swap 8388604k(8388604k free)
+CommandLine flags: -XX:InitialHeapSize=1073741824 -XX:MaxHeapSize=1073741824 -XX:NewRatio=1 -XX:OldPLABSize=16 -XX:+PrintGC -XX:+PrintGCDateStamps -XX:+PrintGCDetails -XX:+PrintGCTimeStamps -XX:SurvivorRatio=1 -XX:+UseCompressedClassPointers -XX:+UseCompressedOops -XX:+UseConcMarkSweepGC -XX:+UseParNewGC 
+Heap
+ par new generation   total 349568K, used 129389K [0x00000000c0000000, 0x00000000e0000000, 0x00000000e0000000)
+  eden space 174848K,  74% used [0x00000000c0000000, 0x00000000c7e5b6d0, 0x00000000caac0000)
+  from space 174720K,   0% used [0x00000000caac0000, 0x00000000caac0000, 0x00000000d5560000)
+  to   space 174720K,   0% used [0x00000000d5560000, 0x00000000d5560000, 0x00000000e0000000)
+ concurrent mark-sweep generation total 524288K, used 0K [0x00000000e0000000, 0x0000000100000000, 0x0000000100000000)
+ Metaspace       used 16590K, capacity 16886K, committed 17152K, reserved 1064960K
+  class space    used 1821K, capacity 1941K, committed 2048K, reserved 1048576K

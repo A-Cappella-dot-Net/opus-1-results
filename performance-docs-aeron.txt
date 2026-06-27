@@ -1,0 +1,49 @@
+- configs
+  - all configs from the best sfnt-pingpong tests
+  - affinitized
+  - isolated cpus
+  - onload, latency profile (spin)
+  - small messages
+
+- timings for 1/2 RTT
+  - (1) marshal & shared memory (process to media driver) // from IPC test
+  - (2) aeron to Onload
+  - (3) Onload -> Network -> Onload // from sfnt-pingpong
+  - (4) Onload -> Aeron
+  - (5) shared memory & unmarshal // from IPC test
+  - (1) + (5) = 700 nanos
+  - (3) = 1,400 nanos (from sfnt-pingpong)
+  - (2) + (4) = 4,500 - 1,400 - 700 = 2,400 nanos = Aeron over multicast = even when I am using sf loopback (either sw or hw)
+  - one message at a time => no UPD retransmits
+
+- NUMA nodes
+  - ping is modified to pin the thread to a different CPU at each run
+  - 500 nanos b/w NUMA 1 and NUMA 0
+  - not realistic to put all threads on NUMA 0 CPUs - only a fraction of machine is used; or put non essential / less used processes on NUMA 1 CPUs
+
+- gc
+  - influences outliers, nothing to do with 50%, 90%, even 99%
+  - test is written to do all gc outside the measuring time
+  - on media driver - cannot be controlled => could use the C media driver though
+  - see C:\ws-photon\notes\perf\sfc\richard\d2s-gc
+
+- media driver threads
+  - dedicated
+  - shared
+  - shared-network
+
+- SW loopback
+  - ultra-low-latency firmware variant
+  - d2d
+- HW loopback
+  - full-feature firmware variant
+  - CTPIO
+  - d2d, d2s
+
+Burst
+- three regions:
+  - middle region: results similar to regular ping/pong
+  - infrequent region (1s b/w messages): results degrade but not a lot
+  - burst region:
+    slow consumer
+- on different streams -> should be independent

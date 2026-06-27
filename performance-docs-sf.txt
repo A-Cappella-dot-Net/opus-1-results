@@ -1,0 +1,59 @@
+- 1/2 RTT
+  a) sfnt-pingpong
+  b) presto ping / pong
+
+1) loopback testing
+2) machine to machine testing
+
+
+1) loopback
+* sfnt-pingpong
+- benchmark
+  + duras, affinitized, isolcpus, w/onload, sw loopback
+- latency depends (quite dramatically) on message size
+  + best latency => full result
+  + jump when MTU is exceeded
+  + MTU - maximum transmission unit
+  + MSS - maximum segment size - excludes the TCP header and IP header
+
+- will give results for {128-256} message sizes
+
+= degradation in performance vs benchmark
+- hw loopback - however, scalable whereas sw is not scalable
+- w/o onload
+- stock NIC
+
+- machine charcteristics: scorilo
+  + cpu speed
+  + numa nodes
+    * affinitize to different numa nodes
+
+- jitter
+  + no isolcpus
+
+
+* presto ping / pong
+- benchmark
+  + duras, affinitized, isolcpus, w/onload, sw loopback
+
+- degradation in performance vs benchmark
+- w/o onload
+- hw loopback - could not make aeron run with hw loopback
+- stock NIC
+
+- machine charcteristics: scorilo
+  + cpu speed
+  + numa nodes
+    * affinitize to different numa nodes
+
+- jitter
+  + no isolcpus
+
+2) two machines
+
+Regular card
+SolarFlare card
+Use Onload
+  - with HW loopback - need full-feature firmware variant; max message size
+  - with SW loopback
+Use Aeron IPC for loopback => best overall solution
