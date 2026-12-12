@@ -5,7 +5,7 @@ Logs of the runs behind the reports at <https://a-cappella-dot-net.github.io/opu
 * `logs-<run>/` holds one directory per component. A run split over two hosts has `logs-<run>-d` (duras) and `logs-<run>-s` (scorilo).
 * `*.hlog` are HdrHistogram interval logs (nanoseconds), stored as they are. The reports are built from these.
 * `*.log.xz` are the text logs, compressed. Unpack one with `xz -d -k <file>`.
-* `tools/` and `make-reports.sh` rebuild the pages in `../docs` (Python 3, no packages):
+* `make-reports.sh` rebuilds the pages in `../docs` with the scripts in [`../tools`](../tools) (Python 3, no packages):
 
       sh make-reports.sh
 

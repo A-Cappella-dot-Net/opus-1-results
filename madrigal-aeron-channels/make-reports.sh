@@ -4,7 +4,7 @@ set -e
 cd "$(dirname "$0")"
 page() {   # output name, metric, starting cutoff in us, then the run groups
   out=$1; metric=$2; cut=$3; shift 3
-  python tools/hlog-overlay.py --root . --metric "$metric" --title "$metric" --cut "$cut" "$@" -o "../docs/$out.html"
+  python ../tools/hlog-overlay.py --root . --metric "$metric" --title "$metric" --cut "$cut" "$@" -o "../docs/$out.html"
 }
 CHANNELS='--group 1=d1x,d1y,d1z,ds1x,ds1y,s1x,sdss1x --group 2=d2z --group 3=d3z --group 4=d4z --group 5=d5x,d5y,d5z,ds5z,s5z,sdss5z --group 6=d6z,s6z'
 

@@ -4,8 +4,8 @@ Overlays one metric of many runs on two graphs: latency distribution and percent
 Post-warm-up samples only (same detection as hlog-report.py). A slider on the page sets one cutoff latency for both
 graphs (at its right end nothing is cut); the legend switches runs on and off and the axes follow.
 
-  python bin/hlog-overlay.py d1x d1y d2z ... [--metric exchange.d] [--root C:/temp] [--cut US] [-o out.html]
-  python bin/hlog-overlay.py --group duras=d1x,d1y --group scorilo=s1x,ds1x ...
+  python tools/hlog-overlay.py d1x d1y d2z ... [--metric exchange.d] [--root C:/temp] [--cut US] [-o out.html]
+  python tools/hlog-overlay.py --group duras=d1x,d1y --group scorilo=s1x,ds1x ...
 
 --group NAME=RUN,RUN... (repeatable) lists the runs in one row per group (labelled --group-prefix + NAME), each with its own all / none buttons. Any runs
 of any groups can be on show together. A run takes the first free colour when it is selected and keeps it while selected;

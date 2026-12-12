@@ -11,7 +11,7 @@ Reads the HdrHistogram interval logs (*.hlog) written by StatsReporter and write
 Intervals are merged exactly (the logs hold the complete histograms), so the interval length does not matter.
 
 Usage:
-  python bin/hlog-report.py RUN_DIR [-o report.html] [--skip-minutes M] [--skip-intervals N] [--title T]
+  python tools/hlog-report.py RUN_DIR [-o report.html] [--skip-minutes M] [--skip-intervals N] [--title T]
                                     [--metrics exchange.d,lh.d10,...]
 
 RUN_DIR holds one directory per component (exchange, lh, market-maker, ...) with the copied logs, as for the
