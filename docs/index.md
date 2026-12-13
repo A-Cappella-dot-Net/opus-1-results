@@ -6,6 +6,8 @@ title: Madrigal performance measurements
 
 *Draft: add your commentary here.*
 
+![What each latency metric covers along the path of an order (NOS) from market maker to line handler to exchange, and of its acknowledgement (ACK) back](mm-lh-ex.svg)
+
 ## Reports
 
 | Report | Runs grouped by |
