@@ -20,6 +20,19 @@ title: Madrigal performance measurements
 In every report, pick the runs to compare and move the slider to set the latency at which both graphs are cut off.
 Warm-up samples are left out, and latencies are in microseconds.
 
+## Single-run reports
+
+One page per run with all its metrics together, including how each behaved over time. The columns are the placements described below.
+
+| Channel | `d` | `s` | `ds` | `sdss` |
+|---|---|---|---|---|
+| 1 | [d1x](runs/logs-d1x-report.html) [d1y](runs/logs-d1y-report.html) [d1z](runs/logs-d1z-report.html) | [s1x](runs/logs-s1x-report.html) | [ds1x](runs/logs-ds1x-report.html) [ds1y](runs/logs-ds1y-report.html) | [sdss1x](runs/logs-sdss1x-report.html) |
+| 2 | [d2z](runs/logs-d2z-report.html) |  |  |  |
+| 3 | [d3z](runs/logs-d3z-report.html) |  |  |  |
+| 4 | [d4z](runs/logs-d4z-report.html) |  |  |  |
+| 5 | [d5x](runs/logs-d5x-report.html) [d5y](runs/logs-d5y-report.html) [d5z](runs/logs-d5z-report.html) | [s5z](runs/logs-s5z-report.html) | [ds5z](runs/logs-ds5z-report.html) | [sdss5z](runs/logs-sdss5z-report.html) |
+| 6 | [d6z](runs/logs-d6z-report.html) | [s6z](runs/logs-s6z-report.html) |  |  |
+
 ## How to read a run name
 
 A run name is *placement* + *channel* + *NIC*, for example `ds1x`.
