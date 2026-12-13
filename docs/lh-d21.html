@@ -14,7 +14,7 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 </style>
 <h1>lh.d21</h1>
 <p>Warmed-up samples only. The slider cuts both graphs at the same latency; at its right end nothing is cut. Click runs to add or remove them; double-click a run to show it alone. A selected run keeps its colour until you remove it.</p>
-<div id=bar><div id=legend></div><div id=cutrow><label for=slider>Cutoff latency</label><input type=range id=slider min=0 max=1000 step=1><input type=number id=cutbox step=0.1 aria-label="Cutoff latency in microseconds"><span>us</span></div></div>
+<p id=warn hidden></p><div id=bar><div id=legend></div><div id=cutrow><label for=slider>Cutoff latency</label><input type=range id=slider min=0 max=1000 step=1><input type=number id=cutbox step=0.1 aria-label="Cutoff latency in microseconds"><span>us</span></div></div>
 <h2>Latency distribution</h2><div id=dist></div>
 <h2>Percentile distribution</h2><div id=pct></div>
 <h2>Runs</h2><table id=tab></table><div id=tip></div>
@@ -27,7 +27,11 @@ function add(n){if(on.has(n))return;const used=new Set(on.values());let k=0;whil
 // the slider is logarithmic: most of the interesting cutoffs are small compared with the largest sample
 const CMIN=2, CMAX=Math.ceil(Math.max(...RUNS.map(r=>r.max)));
 const clamp=v=>Math.min(CMAX,Math.max(CMIN,v));
-let CUT=clamp(START);
+// ?runs=d1z,d6z&cut=80 in the address sets the initial selection and cutoff
+const params=new URLSearchParams(location.search);
+const asked=(params.get("runs")||"").split(",").map(n=>n.trim()).filter(n=>n);
+const askedCut=parseFloat(params.get("cut"));
+let CUT=clamp(askedCut>0?askedCut:START);
 const color=r=>"var(--c"+(on.get(r.name)%8+1)+")", dash=r=>DASHES[Math.floor(on.get(r.name)/8)%DASHES.length];
 const swatch=r=>`<svg width="24" height="8" style="width:24px"><line x1="0" x2="24" y1="4" y2="4" style="stroke:${on.has(r.name)?color(r):"var(--grid)"}" stroke-width="2.5" stroke-dasharray="${on.has(r.name)?dash(r):""}"/></svg>`;
 function ticks(lo,hi,n){const raw=(hi-lo)/n,m=10**Math.floor(Math.log10(raw)),s=[1,2,2.5,5,10].map(k=>k*m).find(k=>k>=raw),o=[];for(let t=Math.ceil(lo/s)*s;t<=hi+1e-9;t+=s)o.push(+t.toFixed(6));return o}
@@ -96,6 +100,8 @@ function setCut(v,from){
 slider.oninput=()=>setCut(CMIN*(CMAX/CMIN)**(slider.value/1000),slider);
 box.min=CMIN;box.max=CMAX;box.onchange=()=>setCut(parseFloat(box.value)||CUT);
 slider.value=toPos(CUT);box.value=CUT;
-GROUPS[0][1].forEach(add);
+const known=asked.filter(n=>RUNS.some(r=>r.name===n)), unknown=asked.filter(n=>!known.includes(n));
+(known.length?known:GROUPS[0][1]).forEach(add);
+if(unknown.length){const w=document.getElementById("warn");w.textContent="Not in this report: "+unknown.join(", ")+(known.length?"":" (showing the usual selection)");w.hidden=false}
 redraw();
 </script>
