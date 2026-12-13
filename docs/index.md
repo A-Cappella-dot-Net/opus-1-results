@@ -1,12 +1,18 @@
 ---
-title: Madrigal performance measurements
+title: Madrigal Performance Measurements
 ---
 
-# Aeron channel and NIC comparison (December 2026)
+# Madrigal Performance Measurements
+
+## Introduction
 
 *Draft: add your commentary here.*
 
+## Methodology
+
 ![What each latency metric covers along the path of an order (NOS) from market maker to line handler to exchange, and of its acknowledgement (ACK) back](mm-lh-ex.svg)
+
+## Results
 
 ## Reports
 
