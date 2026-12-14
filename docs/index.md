@@ -6,7 +6,24 @@ title: Madrigal Performance Measurements
 
 ## Introduction
 
-*Draft: add your commentary here.*
+The book measured the performance of Presto as the round-trip latency of a ping-pong exchange.
+Here we measure the performance of Madrigal, as the round-trip latency from a new order (NOS) to its acknowledgement (ACK).
+In particular, we look at how various parameters affect it: where each process runs, how the processes communicate with each other, and which network card and software stack they use.
+
+As with Presto, latency is not a single number but a distribution.
+Repeating the same operation gives a different result every time, so what interests us is how those results are spread, which a histogram shows.
+
+Take the [`market-maker.drt`](market-maker-drt.html) metric, the full round trip from the moment the market maker sends a NOS to the moment it receives the ACK.
+
+**Best case (run [`d6z`](market-maker-drt.html?runs=d6z&cut=28.8)).**
+All processes run on the same box, the Madrigal processes talk to each other over IPC, and the line handler talks to the exchange through the Solarflare card, using Onload to bypass the OS kernel.
+95% of the samples are [between 14 and 28.8 µs](market-maker-drt.html?runs=d6z&cut=28.8), although the slowest one took [about 660 µs](market-maker-drt.html?runs=d6z&cut=659.5).
+
+**Worst case (run [`sdss1x`](market-maker-drt.html?runs=sdss1x&cut=417)).**
+Each process sits on a different box from the one it talks to, including the line handler and the exchange, and they communicate through a stock network card with no kernel-bypass software.
+95% of the round trips take [between 290 and 417 µs](market-maker-drt.html?runs=sdss1x&cut=417).
+
+Plotted [side by side](market-maker-drt.html?runs=d6z,sdss1x&cut=417), the difference between the two is striking.
 
 ## Methodology
 
