@@ -65,12 +65,12 @@ A run name is *placement* + *channel* + *NIC*, for example `ds1x`.
 
 | Channel | Aeron configuration |
 |---|---|
-| 1 | multicast on `192.168.1.0/24` (stock NIC), `USE_LOOPBACK=0` |
-| 2 | multicast on `10.10.10.0/24` (Solarflare, no Onload), `USE_LOOPBACK=0` |
-| 3 | `10.10.10.0/24`, daemons under Onload, `USE_LOOPBACK=1` (`EF_MCAST_SEND=3`, `HW_LOOP=0`) |
-| 4 | as 3, `USE_LOOPBACK=2` (hardware loopback) |
-| 5 | IPC with Onload daemons: `use.ipc.loopback=true`, `USE_LOOPBACK=3` |
-| 6 | IPC with plain daemons: `use.ipc.loopback=true`, `USE_LOOPBACK=0` |
+| 1 | multicast over stock NIC |
+| 2 | multicast over Solarflare card without Onload |
+| 3 | multicast over Solarflare with Onload and software loopback |
+| 4 | multicast over Solarflare with Onload and hardware loopback |
+| 5 | multicast over Solarflare with Onload and IPC (Aeron) loopback |
+| 6 | pure IPC |
 
 | NIC | TCP connection between lh and exchange |
 |---|---|
