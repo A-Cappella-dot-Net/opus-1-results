@@ -56,12 +56,12 @@ One page per run with all its metrics together, including how each behaved over 
 
 A run name is *placement* + *channel* + *NIC*, for example `ds1x`.
 
-| Placement | exchange | lh | market-maker |
-|---|---|---|---|
-| `d` | duras | duras | duras |
-| `s` | scorilo | scorilo | scorilo |
-| `ds` | scorilo | duras | duras |
-| `sdss` | scorilo | duras | scorilo |
+| Placement | market-maker | lh | serializer | exchange |
+|---|---|---|---|---|
+| `d` | duras | duras | duras | duras |
+| `s` | scorilo | scorilo | scorilo | scorilo |
+| `ds` | duras | duras | duras | scorilo |
+| `sdss` | scorilo | duras | scorilo | scorilo |
 
 | Channel | Aeron configuration |
 |---|---|
