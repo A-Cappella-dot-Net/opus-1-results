@@ -43,7 +43,7 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 <p id=warn hidden></p><div id=bar><div id=legend></div><div id=cutrow><label for=slider>Cutoff latency</label><input type=range id=slider min=0 max=1000 step=1><input type=number id=cutbox step=0.1 aria-label="Cutoff latency in microseconds"><span>us</span></div></div>
 <h2>Latency distribution</h2><div id=dist></div>
 <h2>Percentile distribution</h2><div id=pct></div>
-<h2>Runs</h2><table id=tab></table><div id=tip></div>
+<h2>Runs</h2><table id=tab></table><p style="color:var(--muted);font-size:13px">Mean and sigma cover only the samples at or below the cutoff latency, so they change with the slider; the other columns cover all samples after the warm-up.</p><div id=tip></div>
 <script>
 const RUNS=__DATA__, GROUPS=__GROUPS__, START=__CUT__, PREFIX=__PREFIX__, W=1160, H=420, L=56, Rm=14, T=12, B=36;
 const DASHES=["","7 4","2 3","10 3 2 3"];
@@ -111,9 +111,10 @@ for(const [g,names] of GROUPS){
   }
 }
 function table(){
-  document.getElementById("tab").innerHTML="<tr><th>run</th><th>stable from (min)</th><th>samples</th><th>min</th><th>p50</th><th>p90</th><th>p99</th><th>p99.9</th><th>max</th><th>above "+CUT+" us</th></tr>"+
-    RUNS.filter(r=>on.has(r.name)).map(r=>{let k=0;for(const [v,c] of r.items)if(v>CUT)k+=c;
-      return `<tr><td>${swatch(r)} ${r.name}</td><td>${r.start}</td><td>${r.n}</td>`+[r.min,...r.stats,r.max].map(v=>`<td>${v.toFixed(2)}</td>`).join("")+`<td>${(100*k/r.n).toFixed(2)}%</td></tr>`}).join("");
+  document.getElementById("tab").innerHTML="<tr><th>run</th><th>stable from (min)</th><th>samples</th><th>min</th><th>p50</th><th>p90</th><th>p99</th><th>p99.9</th><th>max</th><th>above "+CUT+" us</th><th>mean up to "+CUT+" us</th><th>sigma up to "+CUT+" us</th></tr>"+
+    RUNS.filter(r=>on.has(r.name)).map(r=>{let k=0,n=0,s=0,q=0;for(const [v,c] of r.items){if(v>CUT)k+=c;else{n+=c;s+=v*c;q+=v*v*c}}
+      const m=s/n, sd=Math.sqrt(Math.max(0,q/n-m*m)), f=n?m.toFixed(2):"-", g=n?sd.toFixed(2):"-";
+      return `<tr><td>${swatch(r)} ${r.name}</td><td>${r.start}</td><td>${r.n}</td>`+[r.min,...r.stats,r.max].map(v=>`<td>${v.toFixed(2)}</td>`).join("")+`<td>${(100*k/r.n).toFixed(2)}%</td><td>${f}</td><td>${g}</td></tr>`}).join("");
 }
 const slider=document.getElementById("slider"), box=document.getElementById("cutbox");
 const toPos=v=>Math.round(1000*Math.log(v/CMIN)/Math.log(CMAX/CMIN));
