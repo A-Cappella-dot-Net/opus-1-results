@@ -28,7 +28,7 @@ The test environment comprises two boxes:
 - **scorilo** — Intel Xeon E5-2683 v4 @ 2.10 GHz, 2 sockets, 32 cores, 32 GB RAM
 - **duras** — Intel Core i7-9700 @ 3.00 GHz, 1 socket, 8 cores, 16 GB RAM
 
-Hyper-threading is disabled on both machines. The factory default assigns two hardware threads per core, switching between them transparently — for our purposes this would halve effective per-core performance.
+Hyper-threading is disabled on both machines. By default each core exposes two hardware threads that share its execution resources, so a busy-spinning thread can be slowed down, and made less predictable, by its sibling. With hyper-threading off, every pinned thread has a whole core to itself.
 
 We test two network configurations: a commodity NIC, and a Solarflare X2522-25G Plus — the latter both with and without Onload kernel-bypass software.
 
@@ -191,7 +191,7 @@ The single-run reports show individual test results. The "Stability over time" g
 | s1x  | 1.35     | 1.86      | 0.24       |
 | s5z  | 1.09     | 1.42      | 0.15       |
 
-[**Madrigal on duras, exchange on scorilo — effect of Onload (ds1y vs. s6z)**](https://a-cappella-dot-net.github.io/opus-1-results/exchange-d.html?runs=ds1y,s6z&cut=2.9) — Onload appears to affect ex.d even though the metric is local to the exchange: SFC without Onload (s6z) outperforms SFC with Onload (ds1y):
+[**Madrigal on duras, exchange on scorilo — effect of Onload (ds1y vs. s6z)**](https://a-cappella-dot-net.github.io/opus-1-results/exchange-d.html?runs=ds1y,s6z&cut=2.9) — Onload appears to affect ex.d even though the metric is local to the exchange: SFC with Onload (s6z) outperforms SFC without Onload (ds1y):
 
 | Run  | Min (µs) | Mean (µs) | Sigma (µs) |
 |------|----------|-----------|------------|
@@ -304,15 +304,15 @@ The single-run reports show individual test results. The "Stability over time" g
 |-----|----------|-----------|------------|
 | d3z | 4.78     | 6.87      | 1.26       |
 | d4z | 4.57     | 6.63      | 1.26       |
-| d5z | 2.58     | 3.92      | 1.31       |
+| d5z | 2.31     | 3.92      | 1.31       |
 
 [**Pure IPC vs. IPC loopback**](https://a-cappella-dot-net.github.io/opus-1-results/lh-d32.html?runs=d5z,d6z,s5z,s6z&cut=12) — Pure IPC is only usable when all Madrigal processes sit on one box. Under that condition, performance is similar to IPC loopback; the same holds on scorilo:
 
 | Run | Min (µs) | Mean (µs) | Sigma (µs) |
 |-----|----------|-----------|------------|
 | d5z | 2.31     | 3.90      | 1.25       |
-| d6z | 2.25     | 5.01      | 1.34       |
-| s5z | 3.57     | 3.90      | 1.25       |
+| d6z | 2.25     | 3.75      | 1.21       |
+| s5z | 3.57     | 5.01      | 1.34       |
 | s6z | 3.58     | 5.16      | 1.38       |
 
 **lh.d32 vs. mm.d10** — Despite the two serializer hops, lh.d32 is faster than mm.d10 because the serializer forwards messages without parsing them.
