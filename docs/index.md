@@ -21,40 +21,67 @@ For a visual comparison of the gap, the two distributions can be plotted [side b
 
 ## Methodology
 
-![What each latency metric covers along the path of an order (NOS) from market maker to line handler to exchange, and of its acknowledgement (ACK) back](mm-lh-ex.svg)
+### Test Environment
 
-## Results
+The test environment comprises two boxes:
 
-## Reports
+- **scorilo** — Intel Xeon E5-2683 v4 @ 2.10 GHz, 2 sockets, 32 cores, 32 GB RAM
+- **duras** — Intel Core i7-9700 @ 3.00 GHz, 1 socket, 8 cores, 16 GB RAM
 
-| Report | Runs grouped by |
-|---|---|
-| [exchange.d](exchange-d.html) | host the exchange ran on |
-| [lh.d10](lh-d10.html) | host lh ran on |
-| [lh.d21](lh-d21.html) | NIC |
-| [lh.d32](lh-d32.html) | Aeron channel |
-| [market-maker.d10](market-maker-d10.html) | Aeron channel |
-| [market-maker.drt](market-maker-drt.html) | not grouped |
+Hyper-threading is disabled on both machines. The factory default assigns two hardware threads per core, switching between them transparently — for our purposes this would halve effective per-core performance.
 
-In every report, pick the runs to compare and move the slider to set the latency at which both graphs are cut off.
-Warm-up samples are left out, and latencies are in microseconds.
+We test two network configurations: a commodity NIC, and a Solarflare X2522-25G Plus — the latter both with and without Onload kernel-bypass software.
 
-## Single-run reports
+Both boxes run Ubuntu 26.04.1 LTS with CPU isolation. Isolated cores have no kernel-scheduled or preemptible threads; instead, the application pins its TightLoopThreads to them explicitly. Interrupt handling is likewise steered to non-isolated cores, so the latency-critical threads run uninterrupted in a busy-spin loop.
 
-One page per run with all its metrics together, including how each behaved over time. The columns are the placements described below.
+duras has only 8 cores, so just two are left non-isolated — shared among the OS, all non-critical application threads, and the Java GC threads. scorilo's 32 cores allow every critical thread its own isolated core.
 
-| Channel | `d` | `s` | `ds` | `sdss` |
-|---|---|---|---|---|
-| 1 | [d1x](runs/logs-d1x-report.html) [d1y](runs/logs-d1y-report.html) [d1z](runs/logs-d1z-report.html) | [s1x](runs/logs-s1x-report.html) | [ds1x](runs/logs-ds1x-report.html) [ds1y](runs/logs-ds1y-report.html) | [sdss1x](runs/logs-sdss1x-report.html) |
-| 2 | [d2z](runs/logs-d2z-report.html) |  |  |  |
-| 3 | [d3z](runs/logs-d3z-report.html) |  |  |  |
-| 4 | [d4z](runs/logs-d4z-report.html) |  |  |  |
-| 5 | [d5x](runs/logs-d5x-report.html) [d5y](runs/logs-d5y-report.html) [d5z](runs/logs-d5z-report.html) | [s5z](runs/logs-s5z-report.html) | [ds5z](runs/logs-ds5z-report.html) | [sdss5z](runs/logs-sdss5z-report.html) |
-| 6 | [d6z](runs/logs-d6z-report.html) | [s6z](runs/logs-s6z-report.html) |  |  |
+All processes run on Eclipse Temurin 21.0.12.1+1 with Generational ZGC.
 
-## How to read a run name
+### System Under Test
 
-A run name is *placement* + *channel* + *NIC*, for example `ds1x`.
+The system under test has three components. The market maker (MM) monitors market conditions and sends bid and offer quotes to the line handler (LH). The line handler is more than a pass-through: it implements tactics shared by all higher-level algos and handles failover transparently. The line handler sends its orders to the exchange (EX), which maintains an order book per instrument and performs matching. Execution reports flow back through the line handler to the market maker. In the diagram below, entry and exit points are labeled 0, 1, 2, and 3 for each component.
+
+![Message Flow Diagram](mm-lh-ex.svg)
+
+
+### Message Flow Under Measurement
+
+We measure the round-trip time from when the market maker sends a new-order-single (NOS) to when it receives the corresponding acknowledgement (ACK), and we break down where that time is spent.
+
+1. The market maker sends a NOS on its exit point 0.
+2. The line handler receives the NOS on its entry point 0, processes it, and produces a new NOS that it sends to the exchange on its exit point 1.
+3. The exchange receives the NOS on its entry point 0, creates the ACK, and sends it back on its exit point 1.
+4. The line handler receives the ACK on its entry point 2, processes it, and forwards the ACK to the market maker on its exit point 3. Internally the line handler uses two threads — one for Aeron messages (internal) and one for FIX messages (external). To avoid synchronization it serializes messages received from the exchange, introducing two extra hops not shown in the diagram.
+5. The market maker receives the ACK on its entry point 1.
+
+Two components not shown in the diagram also contribute to the measured latency: the **media driver (md)** and the **serializer (ser)** — only the ACK path passes through the serializer.
+
+All critical busy-spin threads are pinned to isolated cores: md/3, ser/1, mm/1, lh/2, ex/1 — eight threads in total. Because duras has only eight cores, the media driver runs there in shared threading-mode (one thread instead of three); on scorilo it runs in full dedicated mode (three threads).
+
+### Metrics
+
+Several intervals can be calculated directly as the difference between two timestamps:
+
+- **ex.d** — exchange processing time: from receiving the NOS to sending the ACK. Excludes NOS decoding but includes ACK encoding.
+- **lh.d10** — line handler NOS forwarding time: from receiving the NOS from the market maker to sending the NOS to the exchange. Excludes incoming NOS decoding but includes outgoing NOS encoding.
+- **lh.d32** — line handler ACK forwarding time: from receiving the ACK from the exchange to sending the ACK to the market maker. Includes the two serializer hops.
+- **lh.d30** — line handler round trip: from receiving the NOS from the market maker to sending the ACK back to the market maker.
+- **mm.drt** — market maker round trip: from sending the NOS to receiving the corresponding ACK.
+- **lh.drt** — line handler–exchange round trip: from sending the NOS to the exchange to receiving the corresponding ACK (not shown in the diagram).
+
+We are especially interested in the network travel time between components — the wire time of a NOS and its corresponding ACK between LH and EX (**lh.d21**), and between MM and LH (**mm.d10**). These are derived as follows:
+
+- **lh.d21** = lh.drt − ex.d
+- **mm.d10** = mm.drt − lh.d30
+
+ex.d and lh.d30 are computed on the EX and LH sides respectively and carried back with the ACK message to the next component.
+
+The code is instrumented to calculate these metrics for each NOS/ACK pair; results are collected in dedicated histograms.
+
+### Test Naming Convention
+
+Each test run is defined by three parameters: component placement, Aeron channel configuration, and the network link between the line handler and the exchange. Run names encode all three in order: *placement* – *channel* – *NIC*.
 
 | Placement | market-maker | lh | serializer | exchange |
 |---|---|---|---|---|
@@ -78,6 +105,232 @@ A run name is *placement* + *channel* + *NIC*, for example `ds1x`.
 | `y` | Solarflare without Onload |
 | `z` | Solarflare with Onload |
 
-## Data
+- Placing all components on the same server reduces latency by eliminating costly network operations.
+
+- Comparing a commodity NIC with the SFC without Onload reveals whether the Solarflare hardware alone is faster than the stock card.
+
+- The SFC can be configured to deliver loopback messages via software, hardware, or not at all — in the last case we use Aeron IPC: multicast messages reach remote clients through the network card and local clients through IPC.
+
+- Pure IPC is only viable when all critical Madrigal components can reside on a single machine.
+
+
+### Additional Considerations
+
+**Message Frequency**
+
+The experiments described in the book show a latency sweet spot when messages are optimally spaced. Performance is actually worse when messages are spaced more than 1 ms apart than when they are spaced below 1 ms. In these experiments messages are spaced above 1 ms — a sub-optimal but more realistic regime.
+
+- Mid-feed change frequency: random between 300 and 500 ms.
+- Sniper frequency: 700 ms.
+- Besides the NOS messages involved in the measurements, additional messages flow in between: OCRR, OCR, ER.
+- Experimentally measured aggregate frequency: TBD.
+
+**Warm-up Handling**
+
+We capture the latency of every message but dynamically determine when performance has stabilized and discard all data points recorded before that effective warm-up time.
+
+**Long Tail**
+
+The measured distributions have a long tail. Displaying the entire distribution on a linear scale crowds the majority of results to the left, losing detail; a log scale distorts the shape. Instead, the graphs let the viewer adjust a cutoff latency: a large value shows the full distribution, while a smaller value zooms into the region of interest and reveals more detail.
+
+**Sigma**
+
+The long tail inflates sigma. For d6z, sigma is 15.8 µs, yet 95 % of samples lie between 14 and 29 µs — so mean ± sigma would suggest roughly 6–38 µs, which does not describe the shape well. To address this, sigma in all results below is calculated after excluding samples above the chosen cutoff latency and therefore changes as the cutoff changes.
+
+**Methodology**
+
+Data points are collected in batches of 1 000 samples, each recorded into a histogram. At the end of a batch the histogram is exported to a file and reset for the next batch. Warm-up batches are discarded; the remaining batches are merged to produce the final graphs.
+
+**Scenarios**
+
+- *All processes on the same box* — potential optimization: traffic need not reach the hardware, so we can compare Onload loopback against Aeron IPC.
+- *Realistic* — all processes on the same box except the exchange, which sits on a separate box.
+- *Worst case* — every hop on the critical path crosses the network.
+
+**Expectations**
+
+- **ex.d, lh.d10** — no inter-process communication; should depend only on CPU speed and therefore on placement.
+- **mm.d10** — pure IPC metric; should depend only on the Aeron channel.
+- **lh.d21** — pure network metric; affected only by the NIC.
+- **lh.d32** — depends on both CPU speed (internal processing) and IPC channel / NIC (the two serializer hops).
+
+## Results
+
+The single-run reports show individual test results. The "Stability over time" graph marks the point at which performance stabilizes (the "stable from here" line). The percentile graph, the latency distribution graph, and the summary table all exclude warm-up data points.
+
+| Channel | `d` | `s` | `ds` | `sdss` |
+|---|---|---|---|---|
+| 1 | [d1x](runs/logs-d1x-report.html) [d1y](runs/logs-d1y-report.html) [d1z](runs/logs-d1z-report.html) | [s1x](runs/logs-s1x-report.html) | [ds1x](runs/logs-ds1x-report.html) [ds1y](runs/logs-ds1y-report.html) | [sdss1x](runs/logs-sdss1x-report.html) |
+| 2 | [d2z](runs/logs-d2z-report.html) |  |  |  |
+| 3 | [d3z](runs/logs-d3z-report.html) |  |  |  |
+| 4 | [d4z](runs/logs-d4z-report.html) |  |  |  |
+| 5 | [d5x](runs/logs-d5x-report.html) [d5y](runs/logs-d5y-report.html) [d5z](runs/logs-d5z-report.html) | [s5z](runs/logs-s5z-report.html) | [ds5z](runs/logs-ds5z-report.html) | [sdss5z](runs/logs-sdss5z-report.html) |
+| 6 | [d6z](runs/logs-d6z-report.html) | [s6z](runs/logs-s6z-report.html) |  |  |
+
+
+### Effect of CPU Speed on ex.d
+
+[**Exchange on duras — all components co-located**](https://a-cappella-dot-net.github.io/opus-1-results/exchange-d.html?runs=d1x,d1y,d1z,d5x,d5y,d5z,d6z&cut=2.9) — Min, mean, and sigma are tightly clustered across all channel and NIC configurations:
+
+| Run | Min (µs) | Mean (µs) | Sigma (µs) |
+|-----|----------|-----------|------------|
+| d1x | 0.80     | 1.59      | 0.39       |
+| d1y | 0.83     | 1.43      | 0.37       |
+| d1z | 0.68     | 1.44      | 0.43       |
+| d5x | 0.92     | 1.60      | 0.38       |
+| d5y | 0.87     | 1.56      | 0.35       |
+| d5z | 0.69     | 1.58      | 0.45       |
+| d6z | 0.74     | 1.37      | 0.40       |
+
+[**Exchange on scorilo**](https://a-cappella-dot-net.github.io/opus-1-results/exchange-d.html?runs=ds1x,ds5z,s1x,s5z&cut=2.9) — Pairs that differ only in placement (ds1x/s1x and ds5z/s5z) produce very similar curves, confirming that ex.d depends on the exchange's host, not on where the other components sit:
+
+| Run  | Min (µs) | Mean (µs) | Sigma (µs) |
+|------|----------|-----------|------------|
+| ds1x | 1.24     | 1.74      | 0.22       |
+| ds5z | 1.16     | 1.50      | 0.17       |
+| s1x  | 1.35     | 1.86      | 0.24       |
+| s5z  | 1.09     | 1.42      | 0.15       |
+
+[**Madrigal on duras, exchange on scorilo — effect of Onload (ds1y vs. s6z)**](https://a-cappella-dot-net.github.io/opus-1-results/exchange-d.html?runs=ds1y,s6z&cut=2.9) — Onload appears to affect ex.d even though the metric is local to the exchange: SFC without Onload (s6z) outperforms SFC with Onload (ds1y):
+
+| Run  | Min (µs) | Mean (µs) | Sigma (µs) |
+|------|----------|-----------|------------|
+| ds1y | 1.53     | 2.02      | 0.17       |
+| s6z  | 1.10     | 1.41      | 0.17       |
+
+[**Exchange on duras vs. scorilo (d5z vs. ds5z)**](https://a-cappella-dot-net.github.io/opus-1-results/exchange-d.html?runs=d5z,ds5z&cut=2.9) — duras achieves a lower minimum but has a wider spread (sigma 0.45 µs vs. 0.17 µs):
+
+| Run  | Min (µs) | Mean (µs) | Sigma (µs) |
+|------|----------|-----------|------------|
+| d5z  | 0.69     | 1.58      | 0.45       |
+| ds5z | 1.16     | 1.50      | 0.17       |
+
+### Effect of CPU Speed on lh.d10
+
+[**Line handler on duras — all components co-located**](https://a-cappella-dot-net.github.io/opus-1-results/lh-d10.html?runs=d1x,d1y,d1z,d2z,d3z,d4z,d5x,d5y,d5z,d6z&cut=2.2) — When everything runs on duras, min, mean, and sigma are tightly clustered across all channel and NIC configurations:
+
+| Run | Min (µs) | Mean (µs) | Sigma (µs) |
+|-----|----------|-----------|------------|
+| d1x | 0.83     | 1.22      | 0.20       |
+| d1y | 0.75     | 1.28      | 0.22       |
+| d1z | 0.69     | 1.32      | 0.26       |
+| d2z | 0.78     | 1.15      | 0.21       |
+| d3z | 0.79     | 1.18      | 0.22       |
+| d4z | 0.74     | 1.15      | 0.22       |
+| d5x | 0.82     | 1.38      | 0.24       |
+| d5y | 0.83     | 1.26      | 0.20       |
+| d5z | 0.77     | 1.29      | 0.23       |
+| d6z | 0.75     | 1.11      | 0.21       |
+
+[**Line handler on duras — effect of co-located processes**](https://a-cappella-dot-net.github.io/opus-1-results/lh-d10.html?runs=d1x,d5z,ds1x,ds5z,sdss1x,sdss5z&cut=2.2) — The sdss runs, where the line handler is the only component on duras, show lower min, mean, and sigma than any configuration where additional components share the box:
+
+| Run    | Min (µs) | Mean (µs) | Sigma (µs) |
+|--------|----------|-----------|------------|
+| d1x    | 0.83     | 1.22      | 0.20       |
+| d5z    | 0.77     | 1.29      | 0.23       |
+| ds1x   | 0.68     | 1.14      | 0.21       |
+| ds5z   | 0.76     | 1.19      | 0.22       |
+| sdss1x | 0.68     | 0.96      | 0.17       |
+| sdss5z | 0.74     | 0.96      | 0.15       |
+
+[**Line handler on scorilo**](https://a-cappella-dot-net.github.io/opus-1-results/lh-d10.html?runs=s1x,s5z,s6z&cut=3.5) — Using the stock NIC (s1x) appears to degrade lh.d10 compared to SFC configurations, though the reason is unclear:
+
+| Run | Min (µs) | Mean (µs) | Sigma (µs) |
+|-----|----------|-----------|------------|
+| s1x | 1.38     | 2.18      | 0.30       |
+| s5z | 1.01     | 1.73      | 0.30       |
+| s6z | 1.22     | 1.86      | 0.32       |
+
+### Effect of NIC on lh.d21 (TCP Leg)
+
+[**Stock NIC vs. SFC without Onload (d1x vs. d1y)**](https://a-cappella-dot-net.github.io/opus-1-results/lh-d21.html?runs=d1x,d1y&cut=28) — The SFC hardware alone is no faster than the stock NIC, with similar distribution shapes:
+
+| Run | Min (µs) | Mean (µs) | Sigma (µs) |
+|-----|----------|-----------|------------|
+| d1x | 12.90    | 17.30     | 2.47       |
+| d1y | 12.84    | 16.67     | 2.35       |
+
+[**SFC without vs. with Onload (d1y vs. d1z)**](https://a-cappella-dot-net.github.io/opus-1-results/lh-d21.html?runs=d1y,d1z&cut=28) — Both runs are on the same box so the network is not physically crossed, yet the Onload effect is substantial: min and mean drop significantly while sigma stays the same:
+
+| Run | Min (µs) | Mean (µs) | Sigma (µs) |
+|-----|----------|-----------|------------|
+| d1y | 12.84    | 16.67     | 2.35       |
+| d1z |  5.74    |  8.60     | 2.34       |
+
+[**Same-box vs. cross-host (d5z vs. ds5z)**](https://a-cappella-dot-net.github.io/opus-1-results/lh-d21.html?runs=d5z,ds5z&cut=20) — Moving the exchange from duras to scorilo adds roughly 3 µs, the cost of an actual network crossing:
+
+| Run  | Min (µs) | Mean (µs) | Sigma (µs) |
+|------|----------|-----------|------------|
+| d5z  | 5.81     |  8.10     | 1.43       |
+| ds5z | 8.64     | 11.01     | 1.59       |
+
+### Effect of Aeron Channel on mm.d10 (Multicast Leg)
+
+[**Stock NIC vs. SFC without Onload (d1z vs. d2z)**](https://a-cappella-dot-net.github.io/opus-1-results/market-maker-d10.html?runs=d1z,d2z&cut=50) — The SFC hardware alone is slightly slower than the stock NIC, with similar distribution shapes:
+
+| Run | Min (µs) | Mean (µs) | Sigma (µs) |
+|-----|----------|-----------|------------|
+| d1z | 15.34    | 26.73     | 6.67       |
+| d2z | 16.72    | 27.41     | 6.75       |
+
+[**SFC without vs. with Onload (d2z vs. d3z, d4z)**](https://a-cappella-dot-net.github.io/opus-1-results/market-maker-d10.html?runs=d2z,d3z,d4z&cut=50) — Onload makes a substantial difference. Hardware and software loopback perform similarly:
+
+| Run | Min (µs) | Mean (µs) | Sigma (µs) |
+|-----|----------|-----------|------------|
+| d2z | 16.72    | 27.41     | 6.75       |
+| d3z |  7.24    | 12.90     | 3.75       |
+| d4z |  7.04    | 12.59     | 3.67       |
+
+[**SFC loopback vs. IPC loopback (d3z, d4z vs. d5z)**](https://a-cappella-dot-net.github.io/opus-1-results/market-maker-d10.html?runs=d3z,d4z,d5z&cut=22) — IPC loopback is faster than SFC loopback:
+
+| Run | Min (µs) | Mean (µs) | Sigma (µs) |
+|-----|----------|-----------|------------|
+| d3z |  7.24    | 12.53     | 2.58       |
+| d4z |  7.04    | 12.26     | 2.59       |
+| d5z |  3.58    |  6.60     | 2.19       |
+
+[**IPC loopback vs. pure IPC (d5z vs. d6z)**](https://a-cappella-dot-net.github.io/opus-1-results/market-maker-d10.html?runs=d5z,d6z&cut=12) — Pure IPC is only usable when all Madrigal processes share a single box. Under that condition, performance is similar to IPC loopback:
+
+| Run | Min (µs) | Mean (µs) | Sigma (µs) |
+|-----|----------|-----------|------------|
+| d5z |  3.58    |  6.35     | 1.53       |
+| d6z |  3.52    |  6.37     | 1.64       |
+
+### Effect of Aeron Channel on lh.d32 (Serializer Loop Leg)
+
+[**IPC loopback vs. SFC loopback**](https://a-cappella-dot-net.github.io/opus-1-results/lh-d32.html?runs=d3z,d4z,d5z&cut=14) — IPC loopback is faster:
+
+| Run | Min (µs) | Mean (µs) | Sigma (µs) |
+|-----|----------|-----------|------------|
+| d3z | 4.78     | 6.87      | 1.26       |
+| d4z | 4.57     | 6.63      | 1.26       |
+| d5z | 2.58     | 3.92      | 1.31       |
+
+[**Pure IPC vs. IPC loopback**](https://a-cappella-dot-net.github.io/opus-1-results/lh-d32.html?runs=d5z,d6z,s5z,s6z&cut=12) — Pure IPC is only usable when all Madrigal processes sit on one box. Under that condition, performance is similar to IPC loopback; the same holds on scorilo:
+
+| Run | Min (µs) | Mean (µs) | Sigma (µs) |
+|-----|----------|-----------|------------|
+| d5z | 2.31     | 3.90      | 1.25       |
+| d6z | 2.25     | 5.01      | 1.34       |
+| s5z | 3.57     | 3.90      | 1.25       |
+| s6z | 3.58     | 5.16      | 1.38       |
+
+**lh.d32 vs. mm.d10** — Despite the two serializer hops, lh.d32 is faster than mm.d10 because the serializer forwards messages without parsing them.
+
+## Reports
+
+In every report, pick the runs to compare and move the slider to set the latency at which both graphs are cut off.
+Warm-up samples are left out, and latencies are in microseconds.
+
+| Report | Runs grouped by |
+|---|---|
+| [exchange.d](exchange-d.html) | host the exchange ran on |
+| [lh.d10](lh-d10.html) | host lh ran on |
+| [lh.d21](lh-d21.html) | NIC |
+| [lh.d32](lh-d32.html) | Aeron channel |
+| [market-maker.d10](market-maker-d10.html) | Aeron channel |
+| [market-maker.drt](market-maker-drt.html) | not grouped |
+
+## Experimental Data
 
 [Logs and histograms of all runs](https://github.com/A-Cappella-dot-Net/opus-1-results/tree/master/madrigal-aeron-channels), measured with [opus-1](https://github.com/A-Cappella-dot-Net/opus-1).
