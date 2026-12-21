@@ -333,6 +333,38 @@ Mean over the samples up to 50 µs (this keeps at least 99% of the samples in ev
 | s5z | 5       |  5.14            |  9.23            | 4.09            | 56%             |
 | s6z | 6       |  5.35            |  9.40            | 4.05            | 57%             |
 
+## Conclusions
+
+Performance varies widely across configurations.
+
+- **Best case (`d6z`)** — All components on the same box, Aeron IPC for inter-process communication, Solarflare NIC with Onload kernel bypass for the TCP leg between line handler and exchange.
+
+- **Realistic case (`ds5z`)** — The exchange on a separate box; all other Madrigal components co-located. Still using Aeron IPC and Solarflare with Onload.
+
+- **Degraded case (`sdss5z`)** — Components on the critical path spread across boxes so that every hop crosses the network, but still using Aeron multicast over the Solarflare card with Onload.
+
+- **Worst case (`sdss1x`)** — No Solarflare or Onload; commodity NIC only, with critical components distributed so that every hop crosses the network.
+
+The `mm.drt` metric is the sum of all component intervals by construction: `mm.d10` + `lh.d10` + `lh.d32` + `lh.d21` + `ex.d`. This equality holds exactly for individual samples; at the percentile level the sum does not hold, and the gap can reach 20%; the table is for comparing the size of contributions.
+
+The table below shows the minimum and 90th percentile for each metric across the four runs discussed above. Both statistics cover all post-warm-up samples with no cutoff applied. In every run, `lh.d10` and `ex.d` stay at roughly 2 µs or below — most of `mm.drt` is spent in the three communication legs: `mm.d10`, `lh.d32`, and `lh.d21`.
+
+<table>
+<thead>
+<tr style="background-color:#dddddd"><th>Run</th><th>Percentile</th><th>mm.drt (µs)</th><th>mm.d10 (µs)</th><th>lh.d10 (µs)</th><th>lh.d32 (µs)</th><th>lh.d21 (µs)</th><th>ex.d (µs)</th></tr>
+</thead>
+<tbody>
+<tr><td>d6z</td><td>min</td><td>14.04</td><td>3.52</td><td>0.75</td><td>2.25</td><td>5.72</td><td>0.74</td></tr>
+<tr><td>d6z</td><td>p90</td><td>25.87</td><td>9.13</td><td>1.52</td><td>5.10</td><td>9.57</td><td>2.00</td></tr>
+<tr style="background-color:#eeeeee"><td>ds5z</td><td>min</td><td>17.23</td><td>3.42</td><td>0.76</td><td>2.20</td><td>8.64</td><td>1.16</td></tr>
+<tr style="background-color:#eeeeee"><td>ds5z</td><td>p90</td><td>28.42</td><td>8.71</td><td>1.61</td><td>4.93</td><td>12.78</td><td>1.67</td></tr>
+<tr><td>sdss5z</td><td>min</td><td>30.19</td><td>10.03</td><td>0.74</td><td>7.69</td><td>8.60</td><td>1.09</td></tr>
+<tr><td>sdss5z</td><td>p90</td><td>67.84</td><td>26.80</td><td>1.11</td><td>23.50</td><td>25.86</td><td>1.66</td></tr>
+<tr style="background-color:#eeeeee"><td>sdss1x</td><td>min</td><td>266.24</td><td>84.16</td><td>0.68</td><td>64.58</td><td>62.66</td><td>1.39</td></tr>
+<tr style="background-color:#eeeeee"><td>sdss1x</td><td>p90</td><td>400.90</td><td>157.70</td><td>1.15</td><td>137.47</td><td>111.17</td><td>2.04</td></tr>
+</tbody>
+</table>
+
 ## Experimental Data
 
 [Logs and histograms of all runs](https://github.com/A-Cappella-dot-Net/opus-1-results/tree/master/madrigal-aeron-channels), measured with [opus-1](https://github.com/A-Cappella-dot-Net/opus-1).
