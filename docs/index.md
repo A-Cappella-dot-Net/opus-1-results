@@ -6,18 +6,17 @@ title: Madrigal Performance Measurements
 
 ## Introduction
 
-My book, [*Building a Low-Latency Trading System — Design and Implementation*](https://a.co/d/0hU2AU81), measured the performance of Presto communication primitives as the round-trip time of a ping-pong test application. Here we measure the performance of a Madrigal application comprising a market maker, a line handler, and an exchange. We are interested in the round-trip latency: the time between the market maker sending a new order (NOS) and receiving the exchange's acknowledgement (ACK). In particular, we look at how various parameters affect the round-trip time: where each process runs, how the processes communicate with each other, and which network card and software stack they use.
+My book, [*Building a Low-Latency Trading System — Design and Implementation*](https://a.co/d/0hU2AU81), measured the performance of Presto communication primitives as the round-trip time of a ping-pong test application. Here we measure the performance of a Madrigal application comprising a market maker, a line handler, and an exchange. We are interested in the round-trip latency: the time between the market maker sending a new-order-single (NOS) and receiving the exchange's acknowledgement (ACK). In particular, we look at how various parameters affect the round-trip time: where each process runs, how the processes communicate with each other, and which network card and software stack they use.
 
 As with Presto, latency is not a single number but a distribution. Repeating the same operation with the same parameters gives a different result every time. Counting how many samples fall into each latency bucket gives us the distribution.
 
-Histograms for all test runs are available on the [`market-maker round-trip time`](market-maker-drt.html) page. You can choose which runs to include and set a cutoff latency — useful because the tails of these distributions can be quite long, obscuring the meaningful detail.
+Histograms for all test runs are available on the [market-maker round-trip time](market-maker-drt.html) page. You can choose which runs to include and set a cutoff latency — useful because the tails of these distributions can be quite long, obscuring the meaningful detail.
 
 The best performance comes from running all processes on the same box, with Madrigal processes communicating over IPC and the line handler reaching the exchange through the Solarflare card using Onload to bypass the kernel. In this case (run `d6z`), 95% of samples fall [between 14 and 29 µs](market-maker-drt.html?runs=d6z&cut=28.8), though the slowest reached [about 660 µs](market-maker-drt.html?runs=d6z&cut=659.5).
 
 The worst performance comes from placing each process on a different box from the one it talks to — including the line handler and the exchange — and communicating through a commodity NIC with no kernel bypass. In this case (run `sdss1x`), 95% of round trips fall [between 290 and 417 µs](market-maker-drt.html?runs=sdss1x&cut=417).
 
 For a visual comparison of the gap, the two distributions can be plotted [side by side](market-maker-drt.html?runs=d6z,sdss1x&cut=417).
-
 
 ## Methodology
 
@@ -43,7 +42,6 @@ All processes run on Eclipse Temurin 21.0.12.1+1 with Generational ZGC.
 The system under test has three components. The market maker (MM) monitors market conditions and sends bid and offer quotes to the line handler (LH). The line handler is more than a pass-through: it implements tactics shared by all higher-level algos and handles failover transparently. The line handler sends its orders to the exchange (EX), which maintains an order book per instrument and performs matching. Execution reports flow back through the line handler to the market maker. In the diagram below, entry and exit points are labeled 0, 1, 2, and 3 for each component.
 
 ![Message Flow Diagram](mm-lh-ex.svg)
-
 
 ### Message Flow Under Measurement
 
@@ -81,7 +79,7 @@ The code is instrumented to calculate these metrics for each NOS/ACK pair; resul
 
 ### Test Naming Convention
 
-Each test run is defined by three parameters: component placement, Aeron channel configuration, and the network link between the line handler and the exchange. Run names encode all three in order: *placement* – *channel* – *NIC*.
+Each test run is defined by three parameters: component placement, Aeron channel configuration, and the network link between the line handler and the exchange. Run names encode all three in order: *placement*, then *channel*, then *NIC*, as in `ds1x`.
 
 | Placement | market-maker | lh | serializer | exchange |
 |---|---|---|---|---|
@@ -113,7 +111,6 @@ Each test run is defined by three parameters: component placement, Aeron channel
 
 - Pure IPC is only viable when all critical Madrigal components can reside on a single machine.
 
-
 ### Additional Considerations
 
 **Message Frequency**
@@ -122,12 +119,12 @@ The experiments described in the book show a latency sweet spot when messages ar
 
 - Mid-feed change frequency: random between 300 and 500 ms.
 - Sniper frequency: 700 ms.
-- Besides the NOS messages involved in the measurements, additional messages flow in between: OCRR, OCR, ER.
+- Besides the NOS messages involved in the measurements, additional messages flow in between: amends, cancels, execution reports.
 - Experimentally measured aggregate frequency: TBD.
 
 **Warm-up Handling**
 
-We capture the latency of every message but dynamically determine when performance has stabilized and discard all data points recorded before that effective warm-up time.
+We capture the latency of every message but dynamically determine when performance has stabilized (warm-up period is over). Data points are collected in batches of 1 000 samples, each recorded into a histogram. At the end of a batch the histogram is exported to a file and reset for the next batch. Warm-up batches are discarded; the remaining batches are merged to produce the final graphs.
 
 **Long Tail**
 
@@ -135,11 +132,7 @@ The measured distributions have a long tail. Displaying the entire distribution 
 
 **Sigma**
 
-The long tail inflates sigma. For d6z, sigma is 15.8 µs, yet 95 % of samples lie between 14 and 29 µs — so mean ± sigma would suggest roughly 6–38 µs, which does not describe the shape well. To address this, sigma in all results below is calculated after excluding samples above the chosen cutoff latency and therefore changes as the cutoff changes.
-
-**Methodology**
-
-Data points are collected in batches of 1 000 samples, each recorded into a histogram. At the end of a batch the histogram is exported to a file and reset for the next batch. Warm-up batches are discarded; the remaining batches are merged to produce the final graphs.
+The long tail inflates sigma. For `d6z`, sigma is 15.8 µs, yet 95% of samples lie between 14 and 29 µs — so mean ± sigma would suggest roughly 6–38 µs, which does not describe the shape well. To address this, sigma in all results below is calculated after excluding samples above the chosen cutoff latency and therefore changes as the cutoff changes.
 
 **Scenarios**
 
@@ -167,6 +160,16 @@ The single-run reports show individual test results. The "Stability over time" g
 | 5 | [d5x](runs/logs-d5x-report.html) [d5y](runs/logs-d5y-report.html) [d5z](runs/logs-d5z-report.html) | [s5z](runs/logs-s5z-report.html) | [ds5z](runs/logs-ds5z-report.html) | [sdss5z](runs/logs-sdss5z-report.html) |
 | 6 | [d6z](runs/logs-d6z-report.html) | [s6z](runs/logs-s6z-report.html) |  |  |
 
+The comparison reports overlay multiple runs on the same latency and percentile distribution graphs. In each report, choose the runs to compare and use the slider to set the cutoff latency. Warm-up samples are excluded, and all latencies are in microseconds.
+
+| Report                          | Runs grouped by |
+|---------------------------------|---|
+| [ex.d](exchange-d.html)         | host the exchange ran on |
+| [lh.d10](lh-d10.html)           | host lh ran on |
+| [lh.d21](lh-d21.html)           | NIC |
+| [lh.d32](lh-d32.html)           | Aeron channel |
+| [mm.d10](market-maker-d10.html) | Aeron channel |
+| [mm.drt](market-maker-drt.html) | not grouped |
 
 ### Effect of CPU Speed on ex.d
 
@@ -315,21 +318,20 @@ The single-run reports show individual test results. The "Stability over time" g
 | s5z | 3.57     | 5.01      | 1.34       |
 | s6z | 3.58     | 5.16      | 1.38       |
 
-**lh.d32 vs. mm.d10** — Despite the two serializer hops, lh.d32 is faster than mm.d10 because the serializer forwards messages without parsing them.
+**lh.d32 vs. mm.d10** — Despite the two serializer hops, lh.d32 is consistently faster than mm.d10 on every channel: at about 55–60% of it on channels 3–6, and at 75–85% on channels 1 and 2, where both are much slower. The serializer only sets the sequence number in the message header and republishes the received buffer, whereas each Aeron client decodes the full message into an object.
 
-## Reports
+Mean over the samples up to 50 µs (this keeps at least 99% of the samples in every run):
 
-In every report, pick the runs to compare and move the slider to set the latency at which both graphs are cut off.
-Warm-up samples are left out, and latencies are in microseconds.
-
-| Report | Runs grouped by |
-|---|---|
-| [exchange.d](exchange-d.html) | host the exchange ran on |
-| [lh.d10](lh-d10.html) | host lh ran on |
-| [lh.d21](lh-d21.html) | NIC |
-| [lh.d32](lh-d32.html) | Aeron channel |
-| [market-maker.d10](market-maker-d10.html) | Aeron channel |
-| [market-maker.drt](market-maker-drt.html) | not grouped |
+| Run | Channel | lh.d32 mean (µs) | mm.d10 mean (µs) | Difference (µs) | lh.d32 / mm.d10 |
+|-----|---------|------------------|------------------|-----------------|-----------------|
+| d1z | 1       | 20.37            | 26.73            | 6.36            | 76%             |
+| d2z | 2       | 22.72            | 27.41            | 4.69            | 83%             |
+| d3z | 3       |  7.04            | 12.90            | 5.86            | 55%             |
+| d4z | 4       |  6.77            | 12.59            | 5.82            | 54%             |
+| d5z | 5       |  4.09            |  6.83            | 2.74            | 60%             |
+| d6z | 6       |  3.88            |  6.84            | 2.96            | 57%             |
+| s5z | 5       |  5.14            |  9.23            | 4.09            | 56%             |
+| s6z | 6       |  5.35            |  9.40            | 4.05            | 57%             |
 
 ## Experimental Data
 
