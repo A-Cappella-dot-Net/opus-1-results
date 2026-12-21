@@ -1,5 +1,5 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<title>market-maker.drt</title><style>
+<title>mm.drt</title><style>
 :root{--bg:#fcfcfb;--fg:#0b0b0b;--muted:#52514e;--grid:#e4e3df;--c1:#2a78d6;--c2:#1baf7a;--c3:#eda100;--c4:#008300;--c5:#4a3aa7;--c6:#e34948;--c7:#e87ba4;--c8:#eb6834}
 @media (prefers-color-scheme:dark){:root{--bg:#1a1a19;--fg:#fff;--muted:#c3c2b7;--grid:#34332f;--c1:#3987e5;--c2:#199e70;--c3:#c98500;--c4:#008300;--c5:#9085e9;--c6:#e66767;--c7:#d55181;--c8:#d95926}}
 body{margin:0 auto;max-width:1200px;padding:20px 16px 40px;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,sans-serif}
@@ -12,7 +12,7 @@ button.off{opacity:.6}button[aria-pressed=true]{border-color:var(--muted);font-w
 #tip div{display:flex;gap:6px;align-items:center}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:4px 8px;text-align:right;border-bottom:1px solid var(--grid)}td:first-child,th:first-child{text-align:left}
 </style>
-<h1>market-maker.drt</h1>
+<h1>mm.drt</h1>
 <p>Warmed-up samples only. The slider cuts both graphs at the same latency; at its right end nothing is cut. Click runs to add or remove them; double-click a run to show it alone. A selected run keeps its colour until you remove it.</p>
 <p id=warn hidden></p><div id=bar><div id=legend></div><div id=cutrow><label for=slider>Cutoff latency</label><input type=range id=slider min=0 max=1000 step=1><input type=number id=cutbox step=0.1 aria-label="Cutoff latency in microseconds"><span>us</span></div></div>
 <h2>Latency distribution</h2><div id=dist></div>

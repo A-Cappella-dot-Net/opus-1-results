@@ -38,6 +38,14 @@ import zlib
 
 PRIMARY = ["exchange.d", "lh.d10", "lh.d21", "lh.d32", "market-maker.d10"]
 PERCENTILES = [50, 90, 99, 99.9, 99.99]
+
+
+def shown(name):
+    """Name used on the page: the component prefix is shortened (market-maker -> mm, exchange -> ex)."""
+    for long, short in (("market-maker.", "mm."), ("exchange.", "ex.")):
+        if name.startswith(long):
+            return short + name[len(long):]
+    return name
 COLORS = ["#2a6fdb", "#d9822b", "#2e9d5b", "#c0392b", "#8e44ad", "#16a0a8", "#7f8c8d", "#b8860b"]
 
 
@@ -477,21 +485,21 @@ def build_report(run_dir, metrics, args):
     for n in names:
         s = summarize(merged[n])
         h.append("<tr><td>%s</td><td>%.0f</td><td>%d</td><td>%d</td><td>%s</td>%s<td>%s</td></tr>" % (
-            html.escape(n), (kept[n][0][0] - complete[n][0][0]) / 60.0, len(kept[n]), s["n"], fmt(s["min"] / 1000.0),
+            html.escape(shown(n)), (kept[n][0][0] - complete[n][0][0]) / 60.0, len(kept[n]), s["n"], fmt(s["min"] / 1000.0),
             "".join("<td>%s</td>" % fmt(s[p] / 1000.0) for p in PERCENTILES), fmt(s["max"] / 1000.0)))
     h.append("</table>")
 
     h.append("<h2>Percentile distribution</h2><p class=note>Latency at each percentile, after the warm-up; the right edge is the tail.</p>")
-    h.append("<div class=\"card small\">%s</div>" % percentile_curve([(n, merged[n]) for n in names]))
+    h.append("<div class=\"card small\">%s</div>" % percentile_curve([(shown(n), merged[n]) for n in names]))
 
     h.append("<h2>Latency distribution</h2><p class=note>Samples after the warm-up only, 120 bins up to p99.9. Several humps mean several modes.</p><div class=grid2>")
     for i, n in enumerate(names):
-        h.append("<div class=card><div class=name>%s</div>%s</div>" % (html.escape(n), distribution_chart(n, merged[n], COLORS[i % len(COLORS)])))
+        h.append("<div class=card><div class=name>%s</div>%s</div>" % (html.escape(shown(n)), distribution_chart(shown(n), merged[n], COLORS[i % len(COLORS)])))
     h.append("</div>")
 
     h.append("<h2>Stability over time</h2><p class=note>p50, p90 and p99 of every interval. A flat line is a stable run; a step is a change of state.</p><div class=grid2>")
     for n in names:
-        h.append("<div class=card><div class=name>%s</div>%s</div>" % (html.escape(n), interval_series(n, complete[n], cut[n])))
+        h.append("<div class=card><div class=name>%s</div>%s</div>" % (html.escape(shown(n)), interval_series(shown(n), complete[n], cut[n])))
     h.append("</div>")
     return "\n".join(h)
 

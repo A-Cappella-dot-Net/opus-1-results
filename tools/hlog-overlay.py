@@ -155,6 +155,14 @@ def load(root, run, metric):
             "pct": [[x, us(100 * (1 - 1 / x))] for x in xs], "items": [[v / 1000.0, c] for v, c in items]}
 
 
+def shown(name):
+    """Name used on the page: the component prefix is shortened (market-maker -> mm, exchange -> ex)."""
+    for long, short in (("market-maker.", "mm."), ("exchange.", "ex.")):
+        if name.startswith(long):
+            return short + name[len(long):]
+    return name
+
+
 def main():
     ap = argparse.ArgumentParser(description="Overlay one metric of many runs")
     ap.add_argument("runs", nargs="*")
@@ -171,7 +179,7 @@ def main():
     if not names:
         ap.error("give runs or --group")
     data = [load(args.root, r, args.metric) for r in dict.fromkeys(names)]
-    page = (PAGE.replace("__TITLE__", args.title or args.metric + ": " + str(len(data)) + " runs").replace("__CUT__", json.dumps(args.cut))
+    page = (PAGE.replace("__TITLE__", shown(args.title or args.metric + ": " + str(len(data)) + " runs")).replace("__CUT__", json.dumps(args.cut))
             .replace("__PREFIX__", json.dumps(args.group_prefix))
             .replace("__GROUPS__", json.dumps(groups))
             .replace("__DATA__", json.dumps(data, separators=(",", ":"))))
