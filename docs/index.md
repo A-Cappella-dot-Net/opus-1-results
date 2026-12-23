@@ -142,7 +142,7 @@ The long tail inflates sigma. For `d6z`, sigma is 15.8 µs, yet 95% of samples l
 
 - **ex.d, lh.d10** — metric measures pure computation only; should depend only on CPU speed and therefore on placement.
 - **mm.d10** — metric measures inter-process communication via multicast; should depend only on channel.
-- **lh.d21** — metic measures network communication via TCP; affected only by the NIC.
+- **lh.d21** — metric measures network communication via TCP; affected only by the NIC.
 - **lh.d32** — depends on both CPU speed (internal processing) and channel / NIC combination (because of the two serializer hops).
 
 ## Results
