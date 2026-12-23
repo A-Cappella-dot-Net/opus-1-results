@@ -33,13 +33,11 @@ We test two network configurations: a commodity NIC, and a Solarflare X2522-25G 
 
 Both boxes run Ubuntu 26.04.1 LTS with CPU isolation. Isolated cores have no kernel-scheduled or preemptible threads; instead, the application pins its TightLoopThreads to them explicitly. Interrupt handling is likewise steered to non-isolated cores, so the latency-critical threads run uninterrupted in a busy-spin loop.
 
-duras has only 8 cores, so just two are left non-isolated — shared among the OS, all non-critical application threads, and the Java GC threads. scorilo's 32 cores allow every critical thread its own isolated core.
-
 All processes run on Eclipse Temurin 21.0.12.1+1 with Generational ZGC.
 
 ### System Under Test
 
-The system under test has three components. The market maker (MM) monitors market conditions and sends bid and offer quotes to the line handler (LH). The line handler is more than a pass-through: it implements tactics shared by all higher-level algos and handles failover transparently. The line handler sends its orders to the exchange (EX), which maintains an order book per instrument and performs matching. Execution reports flow back through the line handler to the market maker. In the diagram below, entry and exit points are labeled 0, 1, 2, and 3 for each component.
+The system under test has three components. The market maker (MM) monitors market conditions and sends bid and offer quotes to the line handler (LH). The line handler is more than a pass-through: it implements tactics shared by all higher-level algos and handles failover transparently. The line handler sends its orders to the exchange (EX), which maintains an order book per instrument and performs matching. Execution reports flow back through the line handler to the market maker. In the diagram below, entry and exit points for these components are labeled 0, 1, 2, and 3.
 
 ![Message Flow Diagram](mm-lh-ex.svg)
 
@@ -55,7 +53,7 @@ We measure the round-trip time from when the market maker sends a new-order-sing
 
 Two components not shown in the diagram also contribute to the measured latency: the **media driver (md)** and the **serializer (ser)** — only the ACK path passes through the serializer.
 
-All critical busy-spin threads are pinned to isolated cores: md/3, ser/1, mm/1, lh/2, ex/1 — eight threads in total. Because duras has only eight cores, the media driver runs there in shared threading-mode (one thread instead of three); on scorilo it runs in full dedicated mode (three threads).
+All critical busy-spin threads are pinned to isolated cores: md/3, ser/1, mm/1, lh/2, ex/1 — eight threads in total. Because duras has only eight cores, the media driver runs there in shared threading-mode (one thread instead of three), leaving two CPUs to be shared among the OS, all non-critical application threads, and the Java GC threads. On scorilo, the media driver runs in full dedicated mode (three threads), leaving plenty of CPUs for the remaining threads.
 
 ### Metrics
 
@@ -119,12 +117,12 @@ The experiments described in the book show a latency sweet spot when messages ar
 
 - Mid-feed change frequency: random between 300 and 500 ms.
 - Sniper frequency: 700 ms.
-- Besides the NOS messages involved in the measurements, additional messages flow in between: amends, cancels, execution reports.
-- Experimentally measured aggregate frequency: TBD.
+- Besides the NOS messages involved in the measurements, additional messages flow in between: amends, cancels, execution reports, market data snapshots.
+- Experimentally measured aggregate frequency: about 5.4 requests per second from the line handler to the exchange (2.0 new orders, 2.8 amends, 0.6 cancels), answered by about 8.2 execution reports and 5.4 market data snapshots per second. Messages arrive in bursts, about 3 per second, separated by idle gaps with a median of about 320 ms.
 
 **Warm-up Handling**
 
-We capture the latency of every message but dynamically determine when performance has stabilized (warm-up period is over). Data points are collected in batches of 1 000 samples, each recorded into a histogram. At the end of a batch the histogram is exported to a file and reset for the next batch. Warm-up batches are discarded; the remaining batches are merged to produce the final graphs.
+We capture the latency of every message but dynamically determine when performance has stabilized (warm-up period is over). Data points are collected in batches of 1000 samples, each recorded into a histogram. At the end of a batch the histogram is exported to a file and reset for the next batch. Warm-up batches are discarded; the remaining batches are merged to produce the final graphs.
 
 **Long Tail**
 
@@ -142,10 +140,10 @@ The long tail inflates sigma. For `d6z`, sigma is 15.8 µs, yet 95% of samples l
 
 **Expectations**
 
-- **ex.d, lh.d10** — no inter-process communication; should depend only on CPU speed and therefore on placement.
-- **mm.d10** — pure IPC metric; should depend only on the Aeron channel.
-- **lh.d21** — pure network metric; affected only by the NIC.
-- **lh.d32** — depends on both CPU speed (internal processing) and IPC channel / NIC (the two serializer hops).
+- **ex.d, lh.d10** — metric measures pure computation only; should depend only on CPU speed and therefore on placement.
+- **mm.d10** — metric measures inter-process communication via multicast; should depend only on channel.
+- **lh.d21** — metic measures network communication via TCP; affected only by the NIC.
+- **lh.d32** — depends on both CPU speed (internal processing) and channel / NIC combination (because of the two serializer hops).
 
 ## Results
 
@@ -160,7 +158,7 @@ The single-run reports show individual test results. The "Stability over time" g
 | 5 | [d5x](runs/logs-d5x-report.html) [d5y](runs/logs-d5y-report.html) [d5z](runs/logs-d5z-report.html) | [s5z](runs/logs-s5z-report.html) | [ds5z](runs/logs-ds5z-report.html) | [sdss5z](runs/logs-sdss5z-report.html) |
 | 6 | [d6z](runs/logs-d6z-report.html) | [s6z](runs/logs-s6z-report.html) |  |  |
 
-The comparison reports overlay multiple runs on the same latency and percentile distribution graphs. In each report, choose the runs to compare and use the slider to set the cutoff latency. Warm-up samples are excluded, and all latencies are in microseconds.
+The comparison reports overlay multiple runs on the same latency and percentile distribution graphs. In each report, choose the runs to compare and use the slider to set a single cutoff latency. Warm-up samples are excluded, and all latencies are in microseconds.
 
 | Report                          | Runs grouped by |
 |---------------------------------|---|
@@ -267,7 +265,7 @@ The comparison reports overlay multiple runs on the same latency and percentile 
 | d5z  | 5.81     |  8.10     | 1.43       |
 | ds5z | 8.64     | 11.01     | 1.59       |
 
-### Effect of Aeron Channel on mm.d10 (Multicast Leg)
+### Effect of Channel on mm.d10 (Multicast Leg)
 
 [**Stock NIC vs. SFC without Onload (d1z vs. d2z)**](https://a-cappella-dot-net.github.io/opus-1-results/market-maker-d10.html?runs=d1z,d2z&cut=50) — The SFC hardware alone is slightly slower than the stock NIC, with similar distribution shapes:
 
@@ -276,7 +274,7 @@ The comparison reports overlay multiple runs on the same latency and percentile 
 | d1z | 15.34    | 26.73     | 6.67       |
 | d2z | 16.72    | 27.41     | 6.75       |
 
-[**SFC without vs. with Onload (d2z vs. d3z, d4z)**](https://a-cappella-dot-net.github.io/opus-1-results/market-maker-d10.html?runs=d2z,d3z,d4z&cut=50) — Onload makes a substantial difference. Hardware and software loopback perform similarly:
+[**SFC without vs. with Onload (d2z vs. d3z, d4z)**](https://a-cappella-dot-net.github.io/opus-1-results/market-maker-d10.html?runs=d2z,d3z,d4z&cut=50) — Onload (`d3z`, `d4z`) makes a substantial difference vs no Onload (`d2z`). Hardware and software loopback perform similarly:
 
 | Run | Min (µs) | Mean (µs) | Sigma (µs) |
 |-----|----------|-----------|------------|
@@ -299,7 +297,7 @@ The comparison reports overlay multiple runs on the same latency and percentile 
 | d5z |  3.58    |  6.35     | 1.53       |
 | d6z |  3.52    |  6.37     | 1.64       |
 
-### Effect of Aeron Channel on lh.d32 (Serializer Loop Leg)
+### Effect of Channel on lh.d32 (includes the Serializer Loop Leg)
 
 [**IPC loopback vs. SFC loopback**](https://a-cappella-dot-net.github.io/opus-1-results/lh-d32.html?runs=d3z,d4z,d5z&cut=14) — IPC loopback is faster:
 
@@ -317,6 +315,8 @@ The comparison reports overlay multiple runs on the same latency and percentile 
 | d6z | 2.25     | 3.75      | 1.21       |
 | s5z | 3.57     | 5.01      | 1.34       |
 | s6z | 3.58     | 5.16      | 1.38       |
+
+### Serialization Loop is more efficient than regular Pub/Sub Loop
 
 **lh.d32 vs. mm.d10** — Despite the two serializer hops, lh.d32 is consistently faster than mm.d10 on every channel: at about 55–60% of it on channels 3–6, and at 75–85% on channels 1 and 2, where both are much slower. The serializer only sets the sequence number in the message header and republishes the received buffer, whereas each Aeron client decodes the full message into an object.
 
@@ -337,7 +337,7 @@ Mean over the samples up to 50 µs (this keeps at least 99% of the samples in ev
 
 Performance varies widely across configurations.
 
-- **Best case (`d6z`)** — All components on the same box, Aeron IPC for inter-process communication, Solarflare NIC with Onload kernel bypass for the TCP leg between line handler and exchange.
+- **Best case (`d6z`)** — All components on the same box, Aeron IPC for inter-process communication, Solarflare NIC with Onload kernel bypass for the TCP leg between line handler and exchange (message does not reach the hardware interface).
 
 - **Realistic case (`ds5z`)** — The exchange on a separate box; all other Madrigal components co-located. Still using Aeron IPC and Solarflare with Onload.
 
@@ -345,7 +345,7 @@ Performance varies widely across configurations.
 
 - **Worst case (`sdss1x`)** — No Solarflare or Onload; commodity NIC only, with critical components distributed so that every hop crosses the network.
 
-The `mm.drt` metric is the sum of all component intervals by construction: `mm.d10` + `lh.d10` + `lh.d32` + `lh.d21` + `ex.d`. This equality holds exactly for individual samples; at the percentile level the sum does not hold, and the gap can reach 20%; the table is for comparing the size of contributions.
+The `mm.drt` metric is the sum of all component intervals by construction: `mm.d10` + `lh.d10` + `lh.d32` + `lh.d21` + `ex.d`. This equality holds exactly for individual samples; at the percentile level the sum does not hold, as the slowest samples of the different metrics do not occur in the same round trip. The gap can reach 20%. 
 
 The table below shows the minimum and 90th percentile for each metric across the four runs discussed above. Both statistics cover all post-warm-up samples with no cutoff applied. In every run, `lh.d10` and `ex.d` stay at roughly 2 µs or below — most of `mm.drt` is spent in the three communication legs: `mm.d10`, `lh.d32`, and `lh.d21`.
 
