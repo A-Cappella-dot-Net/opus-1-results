@@ -86,6 +86,8 @@ Each test run is defined by three parameters: component placement, Aeron channel
 | `ds` | duras | duras | duras | scorilo |
 | `sdss` | scorilo | duras | scorilo | scorilo |
 
+- Placing all components on the same server reduces latency by eliminating costly network operations.
+
 | Channel | Aeron configuration |
 |---|---|
 | 1 | multicast over stock NIC |
@@ -95,25 +97,23 @@ Each test run is defined by three parameters: component placement, Aeron channel
 | 5 | multicast over Solarflare with Onload and IPC (Aeron) loopback |
 | 6 | pure IPC |
 
+- The Solarflare card can be configured to deliver loopback messages via software, hardware, or not at all — in the last case we use Aeron IPC: multicast messages reach remote clients through the network card and local clients through IPC.
+
+- Pure IPC is only viable when all critical Madrigal components can reside on a single machine.
+
 | NIC | TCP connection between lh and exchange |
 |---|---|
 | `x` | stock NIC |
 | `y` | Solarflare without Onload |
 | `z` | Solarflare with Onload |
 
-- Placing all components on the same server reduces latency by eliminating costly network operations.
-
 - Comparing a commodity NIC with the SFC without Onload reveals whether the Solarflare hardware alone is faster than the stock card.
-
-- The SFC can be configured to deliver loopback messages via software, hardware, or not at all — in the last case we use Aeron IPC: multicast messages reach remote clients through the network card and local clients through IPC.
-
-- Pure IPC is only viable when all critical Madrigal components can reside on a single machine.
 
 ### Additional Considerations
 
 **Message Frequency**
 
-The experiments described in the book show a latency sweet spot when messages are optimally spaced. Performance is actually worse when messages are spaced more than 1 ms apart than when they are spaced below 1 ms. In these experiments messages are spaced above 1 ms — a sub-optimal but more realistic regime.
+The experiments described in the book show a latency sweet spot when messages are optimally spaced. Performance is actually worse when messages are spaced more than 1 ms apart than when they are spaced below 1 ms. In these experiments there is a more realistic mixture of messages: some are spaced above 1 ms while others come in short bursts spaced below 1 ms.
 
 - Mid-feed change frequency: random between 300 and 500 ms.
 - Sniper frequency: 700 ms.
@@ -140,10 +140,10 @@ The long tail inflates sigma. For `d6z`, sigma is 15.8 µs, yet 95% of samples l
 
 **Expectations**
 
-- **ex.d, lh.d10** — metric measures pure computation only; should depend only on CPU speed and therefore on placement.
-- **mm.d10** — metric measures inter-process communication via multicast; should depend only on channel.
-- **lh.d21** — metric measures network communication via TCP; affected only by the NIC.
-- **lh.d32** — depends on both CPU speed (internal processing) and channel / NIC combination (because of the two serializer hops).
+- **ex.d, lh.d10**: pure computation; should depend only on CPU speed, and therefore on placement.
+- **mm.d10**: inter-process communication over Aeron; should depend only on the channel.
+- **lh.d21**: network communication over TCP; should depend only on the link between the line handler and the exchange (placement and NIC).
+- **lh.d32**: depends on both CPU speed (internal processing) and the channel/NIC combination (because of the two serializer hops).
 
 ## Results
 
@@ -192,19 +192,19 @@ The comparison reports overlay multiple runs on the same latency and percentile 
 | s1x  | 1.35     | 1.86      | 0.24       |
 | s5z  | 1.09     | 1.42      | 0.15       |
 
-[**Madrigal on duras, exchange on scorilo — effect of Onload (ds1y vs. s6z)**](https://a-cappella-dot-net.github.io/opus-1-results/exchange-d.html?runs=ds1y,s6z&cut=2.9) — Onload appears to affect ex.d even though the metric is local to the exchange: SFC with Onload (s6z) outperforms SFC without Onload (ds1y):
-
-| Run  | Min (µs) | Mean (µs) | Sigma (µs) |
-|------|----------|-----------|------------|
-| ds1y | 1.53     | 2.02      | 0.17       |
-| s6z  | 1.10     | 1.41      | 0.17       |
-
 [**Exchange on duras vs. scorilo (d5z vs. ds5z)**](https://a-cappella-dot-net.github.io/opus-1-results/exchange-d.html?runs=d5z,ds5z&cut=2.9) — duras achieves a lower minimum but has a wider spread (sigma 0.45 µs vs. 0.17 µs):
 
 | Run  | Min (µs) | Mean (µs) | Sigma (µs) |
 |------|----------|-----------|------------|
 | d5z  | 0.69     | 1.58      | 0.45       |
 | ds5z | 1.16     | 1.50      | 0.17       |
+
+[**Exchange on scorilo, with and without TCP Onload (s6z vs. ds1y)**](https://a-cappella-dot-net.github.io/opus-1-results/exchange-d.html?runs=ds1y,s6z&cut=2.9) — Contrary to expectations, channel and/or NIC also affect ex.d:
+
+| Run  | Min (µs) | Mean (µs) | Sigma (µs) |
+|------|----------|-----------|------------|
+| ds1y | 1.53     | 2.02      | 0.17       |
+| s6z  | 1.10     | 1.41      | 0.17       |
 
 ### Effect of CPU Speed on lh.d10
 
@@ -223,7 +223,7 @@ The comparison reports overlay multiple runs on the same latency and percentile 
 | d5z | 0.77     | 1.29      | 0.23       |
 | d6z | 0.75     | 1.11      | 0.21       |
 
-[**Line handler on duras — effect of co-located processes**](https://a-cappella-dot-net.github.io/opus-1-results/lh-d10.html?runs=d1x,d5z,ds1x,ds5z,sdss1x,sdss5z&cut=2.2) — The sdss runs, where the line handler is the only component on duras, show lower min, mean, and sigma than any configuration where additional components share the box:
+[**Line handler on duras — effect of co-located processes**](https://a-cappella-dot-net.github.io/opus-1-results/lh-d10.html?runs=d1x,d5z,ds1x,ds5z,sdss1x,sdss5z&cut=2.2) — The sdss runs, where the line handler is the only component on duras, show lower mean and sigma than any configuration where additional components share the box:
 
 | Run    | Min (µs) | Mean (µs) | Sigma (µs) |
 |--------|----------|-----------|------------|
@@ -244,12 +244,21 @@ The comparison reports overlay multiple runs on the same latency and percentile 
 
 ### Effect of NIC on lh.d21 (TCP Leg)
 
-[**Stock NIC vs. SFC without Onload (d1x vs. d1y)**](https://a-cappella-dot-net.github.io/opus-1-results/lh-d21.html?runs=d1x,d1y&cut=28) — The SFC hardware alone is no faster than the stock NIC, with similar distribution shapes:
+[**Stock NIC vs. SFC without Onload on the same box (d1x vs. d1y)**](https://a-cappella-dot-net.github.io/opus-1-results/lh-d21.html?runs=d1x,d1y&cut=28) — The traffic is delivered inside the kernel and never crosses the card, resulting in similar distribution shapes:
 
 | Run | Min (µs) | Mean (µs) | Sigma (µs) |
 |-----|----------|-----------|------------|
 | d1x | 12.90    | 17.30     | 2.47       |
 | d1y | 12.84    | 16.67     | 2.35       |
+
+[**Stock NIC vs. SFC without Onload on different box (ds1x vs. ds1y)**](https://a-cappella-dot-net.github.io/opus-1-results/lh-d21.html?runs=ds1x,ds1y&cut=175) — The SFC hardware alone is faster than the stock NIC:
+
+| Run  | Min (µs) | Mean (µs) | Sigma (µs) |
+|------|----------|-----------|------------|
+| ds1x | 73.54    | 145.75    | 19.79      |
+| ds1y | 23.52    | 48.05     | 15.64      |
+
+Note: The `ds1y` distribution is uneven: about 27% of samples are under 28 µs (mean 26 µs) and most of the rest are far slower. So its mean of 48 µs isn't a typical value.
 
 [**SFC without vs. with Onload (d1y vs. d1z)**](https://a-cappella-dot-net.github.io/opus-1-results/lh-d21.html?runs=d1y,d1z&cut=28) — Both runs are on the same box so the network is not physically crossed, yet the Onload effect is substantial: min and mean drop significantly while sigma stays the same:
 
@@ -266,13 +275,6 @@ The comparison reports overlay multiple runs on the same latency and percentile 
 | ds5z | 8.64     | 11.01     | 1.59       |
 
 ### Effect of Channel on mm.d10 (Multicast Leg)
-
-[**Stock NIC vs. SFC without Onload (d1z vs. d2z)**](https://a-cappella-dot-net.github.io/opus-1-results/market-maker-d10.html?runs=d1z,d2z&cut=50) — The SFC hardware alone is slightly slower than the stock NIC, with similar distribution shapes:
-
-| Run | Min (µs) | Mean (µs) | Sigma (µs) |
-|-----|----------|-----------|------------|
-| d1z | 15.34    | 26.73     | 6.67       |
-| d2z | 16.72    | 27.41     | 6.75       |
 
 [**SFC without vs. with Onload (d2z vs. d3z, d4z)**](https://a-cappella-dot-net.github.io/opus-1-results/market-maker-d10.html?runs=d2z,d3z,d4z&cut=50) — Onload (`d3z`, `d4z`) makes a substantial difference vs no Onload (`d2z`). Hardware and software loopback perform similarly:
 
@@ -339,7 +341,7 @@ Performance varies widely across configurations.
 
 - **Best case (`d6z`)** — All components on the same box, Aeron IPC for inter-process communication, Solarflare NIC with Onload kernel bypass for the TCP leg between line handler and exchange (message does not reach the hardware interface).
 
-- **Realistic case (`ds5z`)** — The exchange on a separate box; all other Madrigal components co-located. Still using Aeron IPC and Solarflare with Onload.
+- **Realistic case (`ds5z`)** — The exchange on a separate box; all other Madrigal components co-located. Using IPC loopback for the multicast leg and Solarflare with Onload for the TCP leg.
 
 - **Degraded case (`sdss5z`)** — Components on the critical path spread across boxes so that every hop crosses the network, but still using Aeron multicast over the Solarflare card with Onload.
 
@@ -364,6 +366,8 @@ The table below shows the minimum and 90th percentile for each metric across the
 <tr style="background-color:#eeeeee"><td>sdss1x</td><td>p90</td><td>400.90</td><td>157.70</td><td>1.15</td><td>137.47</td><td>111.17</td><td>2.04</td></tr>
 </tbody>
 </table>
+
+As a takeaway, to obtain the best results, place your critical components on the same box, and use Solarflare cards with Onload and IPC (pure or loopback).
 
 ## Experimental Data
 
