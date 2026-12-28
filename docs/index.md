@@ -371,4 +371,4 @@ As a takeaway, to obtain the best results, place your critical components on the
 
 ## Experimental Data
 
-[Logs and histograms of all runs](https://github.com/A-Cappella-dot-Net/opus-1-results/tree/master/madrigal-aeron-channels), measured with [opus-1](https://github.com/A-Cappella-dot-Net/opus-1).
+[Logs and histograms of all runs](https://github.com/A-Cappella-dot-Net/opus-1-results/tree/master/nos-2-ack), measured with [opus-1](https://github.com/A-Cappella-dot-Net/opus-1).
